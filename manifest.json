@@ -8,5 +8,14 @@
   "short_name": "WLWDATA",
   "start_url": "/",
   "theme_color": "#a7119a",
-  "description": "buyData,Airtime and pay for service with wlwdata."
+  "description": "buyData,Airtime and pay for service with wlwdata.",
+  "id": "wlwdata-app",
+  "lang": "en",
+  "display_override": [
+    "standalone",
+    "window-controls-overlay"
+  ],
+  "categories": [
+    "finance"
+  ]
 }
