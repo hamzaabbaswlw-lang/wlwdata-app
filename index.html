@@ -40,7 +40,8 @@ main{width:100%;max-width:650px;margin:auto;padding:0 16px}
 @media(max-width:360px){.balance{font-size:23px}.add-money{padding:10px 9px}.services{gap:8px}.brand{font-size:20px}}
 </style>
 </head>
-
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#6A1B9A">
 <body>
 
 <header>
@@ -209,6 +210,18 @@ logoutButton.addEventListener("click", async () => {
 });
 
 </script>
-
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js")
+            .then(registration => {
+                console.log("WLWDATA Service Worker registered:", registration.scope);
+            })
+            .catch(error => {
+                console.error("Service Worker registration failed:", error);
+            });
+    });
+}
+</script>
 </body>
-  </html>
+</html>
