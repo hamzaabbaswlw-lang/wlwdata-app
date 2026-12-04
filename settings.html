@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5420b8">
+<title>Settings | WLWDATA</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f6f3fc;color:#261642;padding-bottom:35px}
+header{background:#5420b8;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header a{color:white;text-decoration:none;font-size:14px}
+header h2{margin-top:18px;font-size:23px}
+header p{margin-top:7px;font-size:13px;opacity:.85}
+.container{max-width:600px;margin:18px auto;padding:0 14px}
+.card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 14px #24143d0c}
+.card h3{font-size:17px;margin-bottom:8px;color:#5420b8}
+.desc{font-size:13px;color:#777;margin-bottom:15px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:16px;outline:none}
+input:focus{border-color:#5420b8}
+button{border:0;border-radius:9px;padding:13px 16px;background:#5420b8;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6}
+.full{width:100%;margin-top:15px}
+.secondary{background:#eee;color:#5420b8}
+.notice{padding:11px;border-radius:9px;font-size:13px;margin-top:12px;display:none;line-height:1.5}
+.success{background:#e8f8ee;color:#176b35}
+.error{background:#ffeded;color:#a32323}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eee}
+.row:last-child{border-bottom:0}
+.row strong{font-size:14px}
+.row small{display:block;color:#888;font-size:12px;margin-top:4px}
+.switch{width:45px;height:25px;accent-color:#5420b8}
+#changeBox{display:none;margin-top:15px;padding-top:12px;border-top:1px solid #eee}
+</style>
+</head>
+
+<body>
+
+<header>
+<a href="index.html">← Back to Home</a>
+<h2>Account Settings</h2>
+<p>Manage your security and notifications</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Transaction PIN</h3>
+<p class="desc">Create a 4-digit PIN to protect your transactions. Do not share your PIN with anyone.</p>
+
+<div id="setupBox">
+<label>Create New PIN</label>
+<input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN">
+
+<label>Confirm PIN</label>
+<input id="confirmPin" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm your PIN">
+
+<button class="full" id="setPinBtn">Set Transaction PIN</button>
+</div>
+
+<div id="pinExistsBox" style="display:none">
+<p class="desc">Your Transaction PIN has already been created.</p>
+<button class="full" id="showChangeBtn">Change Transaction PIN</button>
+
+<div id="changeBox">
+<label>Current PIN</label>
+<input id="oldPin" type="password" inputmode="numeric" maxlength="4" placeholder="Current PIN">
+
+<label>New PIN</label>
+<input id="changeNewPin" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN">
+
+<label>Confirm New PIN</label>
+<input id="changeConfirmPin" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm new PIN">
+
+<button class="full" id="changePinBtn">Update PIN</button>
+</div>
+</div>
+
+<div id="pinMessage" class="notice"></div>
+</div>
+
+<div class="card">
+<h3>Notification Preferences</h3>
+<p class="desc">Choose which notifications you want to receive.</p>
+
+<div class="row">
+<div><strong>Transactions</strong><small>Wallet funding and purchases</small></div>
+<input class="switch" type="checkbox" id="transactions" checked>
+</div>
+
+<div class="row">
+<div><strong>Promotions</strong><small>Offers and special announcements</small></div>
+<input class="switch" type="checkbox" id="promotions" checked>
+</div>
+
+<div class="row">
+<div><strong>Security</strong><small>Account and security alerts</small></div>
+<input class="switch" type="checkbox" id="security" checked>
+</div>
+
+<div class="row">
+<div><strong>General</strong><small>Other WLWDATA updates</small></div>
+<input class="switch" type="checkbox" id="general" checked>
+</div>
+
+<button class="full" id="savePreferencesBtn">Save Notification Settings</button>
+<div id="notificationMessage" class="notice"></div>
+</div>
+
+<div class="card">
+<h3>Account</h3>
+<p class="desc">Keep your account secure. Never share your login details or Transaction PIN.</p>
+<button class="full secondary" id="reloadBtn">Refresh Settings</button>
+</div>
+
+</div>
+
+<script type="module">
+import { auth } from "./firebase.js";
+
+const API = "https://wlwdataapp-backend-api.onrender.com";
+
+const $ = id => document.getElementById(id);
+
+let currentToken = "";
+
+function message(id, text, type="success"){
+  const el = $(id);
+  el.textContent = text;
+  el.className = "notice " + type;
+  el.style.display = "block";
+}
+
+function hideMessage(id){
+  $(id).style.display = "none";
+}
+
+async function getToken(){
+  const user = auth.currentUser;
+  if(!user) throw new Error("Please log in to your account.");
+  currentToken = await user.getIdToken();
+  return currentToken;
+}
+
+async function api(path, method="GET", body=null){
+  const token = await getToken();
+
+  const response = await fetch(API + path, {
+    method,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + token
+    },
+    ...(body ? {body:JSON.stringify(body)} : {})
+  });
+
+  const result = await response.json().catch(()=>({}));
+
+  if(!response.ok || result.success === false){
+    throw new Error(result.message || result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+function validPin(pin){
+  return /^[0-9]{4}$/.test(pin);
+}
+
+async function loadSettings(){
+  try{
+    await getToken();
+
+    const preferences = await api("/api/notifications/preferences");
+
+    const values = preferences.preferences || preferences;
+
+    ["transactions","promotions","security","general"].forEach(key=>{
+      if(typeof values[key] === "boolean"){
+        $(key).checked = values[key];
+      }
+    });
+
+    // The PIN status is checked by the server without exposing the PIN.
+    // If no status endpoint exists, show the secure setup form.
+    try{
+      const status = await api("/api/user/pin/status");
+
+      if(status.hasPin === true || status.pinSet === true){
+        $("setupBox").style.display = "none";
+        $("pinExistsBox").style.display = "block";
+      }else{
+        $("setupBox").style.display = "block";
+        $("pinExistsBox").style.display = "none";
+      }
+    }catch(error){
+      $("setupBox").style.display = "block";
+      $("pinExistsBox").style.display = "none";
+    }
+
+  }catch(error){
+    message("pinMessage",error.message,"error");
+  }
+}
+
+$("setPinBtn").addEventListener("click",async()=>{
+  hideMessage("pinMessage");
+
+  const pin = $("newPin").value.trim();
+  const confirm = $("confirmPin").value.trim();
+
+  if(!validPin(pin)){
+    return message("pinMessage","PIN must contain exactly 4 digits.","error");
+  }
+
+  if(pin !== confirm){
+    return message("pinMessage","The PINs do not match.","error");
+  }
+
+  const btn = $("setPinBtn");
+  btn.disabled = true;
+  btn.textContent = "Setting PIN...";
+
+  try{
+    await api("/api/user/pin/set","POST",{pin});
+
+    $("setupBox").style.display = "none";
+    $("pinExistsBox").style.display = "block";
+    $("newPin").value = "";
+    $("confirmPin").value = "";
+
+    message("pinMessage","Transaction PIN created successfully.");
+  }catch(error){
+    message("pinMessage",error.message,"error");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Set Transaction PIN";
+  }
+});
+
+$("showChangeBtn").addEventListener("click",()=>{
+  $("changeBox").style.display =
+    $("changeBox").style.display === "block" ? "none" : "block";
+});
+
+$("changePinBtn").addEventListener("click",async()=>{
+  hideMessage("pinMessage");
+
+  const oldPin = $("oldPin").value.trim();
+  const newPin = $("changeNewPin").value.trim();
+  const confirm = $("changeConfirmPin").value.trim();
+
+  if(!validPin(oldPin) || !validPin(newPin)){
+    return message("pinMessage","All PINs must contain exactly 4 digits.","error");
+  }
+
+  if(newPin !== confirm){
+    return message("pinMessage","New PINs do not match.","error");
+  }
+
+  if(oldPin === newPin){
+    return message("pinMessage","Your new PIN must be different.","error");
+  }
+
+  const btn = $("changePinBtn");
+  btn.disabled = true;
+  btn.textContent = "Updating...";
+
+  try{
+    await api("/api/user/pin/change","POST",{oldPin,newPin});
+
+    $("oldPin").value = "";
+    $("changeNewPin").value = "";
+    $("changeConfirmPin").value = "";
+    $("changeBox").style.display = "none";
+
+    message("pinMessage","Transaction PIN changed successfully.");
+  }catch(error){
+    message("pinMessage",error.message,"error");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Update PIN";
+  }
+});
+
+$("savePreferencesBtn").addEventListener("click",async()=>{
+  hideMessage("notificationMessage");
+
+  const btn = $("savePreferencesBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  const preferences = {
+    transactions:$("transactions").checked,
+    promotions:$("promotions").checked,
+    security:$("security").checked,
+    general:$("general").checked
+  };
+
+  try{
+    await api("/api/notifications/preferences","PATCH",preferences);
+    message("notificationMessage","Notification settings saved successfully.");
+  }catch(error){
+    message("notificationMessage",error.message,"error");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Save Notification Settings";
+  }
+});
+
+$("reloadBtn").addEventListener("click",()=>{
+  hideMessage("pinMessage");
+  hideMessage("notificationMessage");
+  loadSettings();
+});
+
+auth.onAuthStateChanged(user=>{
+  if(!user){
+    message("pinMessage","Please log in before accessing settings.","error");
+    $("setupBox").style.display = "none";
+    $("pinExistsBox").style.display = "none";
+    return;
+  }
+  loadSettings();
+});
+</script>
+
+</body>
+</html>

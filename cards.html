@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WLWDATA - Cards</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f5f3ff;
+    color:#222;
+}
+
+.header{
+    background:linear-gradient(135deg,#6a00ff,#9b4dff);
+    color:white;
+    padding:20px;
+    border-radius:0 0 25px 25px;
+}
+
+.header-top{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.back{
+    font-size:28px;
+    cursor:pointer;
+}
+
+.header h2{
+    font-size:21px;
+}
+
+.container{
+    padding:20px;
+}
+
+/* CARD DESIGN */
+
+.bank-card{
+    background:linear-gradient(135deg,#32106f,#7b2cff,#a855f7);
+    color:white;
+    border-radius:20px;
+    padding:25px;
+    min-height:210px;
+    box-shadow:0 10px 30px rgba(70,0,150,.25);
+    margin-bottom:25px;
+    position:relative;
+    overflow:hidden;
+}
+
+.bank-card:after{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    border:25px solid rgba(255,255,255,.08);
+    right:-60px;
+    bottom:-60px;
+}
+
+.card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:22px;
+    font-weight:bold;
+}
+
+.card-type{
+    font-size:13px;
+    opacity:.85;
+}
+
+.chip{
+    width:45px;
+    height:34px;
+    background:#ddd;
+    border-radius:7px;
+    margin-top:35px;
+    position:relative;
+}
+
+.chip:after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    width:2px;
+    height:100%;
+    background:#999;
+}
+
+.card-number{
+    font-size:21px;
+    letter-spacing:3px;
+    margin-top:25px;
+}
+
+.card-bottom{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+}
+
+.card-bottom small{
+    opacity:.75;
+    display:block;
+    font-size:10px;
+    margin-bottom:4px;
+}
+
+.card-bottom strong{
+    font-size:13px;
+}
+
+/* BUTTONS */
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+    margin-bottom:20px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:13px;
+    background:linear-gradient(135deg,#6a00ff,#9b4dff);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-bottom:12px;
+}
+
+.secondary{
+    background:#f0e7ff;
+    color:#6a00ff;
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+.info{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:15px 0;
+    border-bottom:1px solid #eee;
+}
+
+.info:last-child{
+    border-bottom:none;
+}
+
+.icon{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    background:#f0e7ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+}
+
+.info h3{
+    font-size:15px;
+}
+
+.info p{
+    color:#888;
+    font-size:12px;
+    margin-top:4px;
+}
+
+.message{
+    display:none;
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+    margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="header-top">
+        <div class="back" onclick="goHome()">‹</div>
+        <h2>My Cards</h2>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- VIRTUAL CARD -->
+
+    <div class="bank-card">
+
+        <div class="card-top">
+            <div class="logo">WLWDATA</div>
+            <div class="card-type">VIRTUAL</div>
+        </div>
+
+        <div class="chip"></div>
+
+        <div class="card-number">
+            5399 •••• •••• 4821
+        </div>
+
+        <div class="card-bottom">
+
+            <div>
+                <small>CARD HOLDER</small>
+                <strong>HAMZA ABBAS</strong>
+            </div>
+
+            <div>
+                <small>EXPIRES</small>
+                <strong>12/29</strong>
+            </div>
+
+            <div>
+                <small>CVV</small>
+                <strong>•••</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <button onclick="showMessage('Virtual card creation will be connected later.')">
+            + Create New Card
+        </button>
+
+        <button class="secondary"
+                onclick="showMessage('Card details are hidden for security.')">
+            🔐 View Card Details
+        </button>
+
+        <div class="message" id="message"></div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="info">
+
+            <div class="icon">💳</div>
+
+            <div>
+                <h3>Virtual Card</h3>
+                <p>Use your WLWDATA card for online payments.</p>
+            </div>
+
+        </div>
+
+        <div class="info">
+
+            <div class="icon">🔒</div>
+
+            <div>
+                <h3>Card Security</h3>
+                <p>Keep your card number, CVV and PIN private.</p>
+            </div>
+
+        </div>
+
+        <div class="info">
+
+            <div class="icon">⚙️</div>
+
+            <div>
+                <h3>Card Settings</h3>
+                <p>Freeze or manage your card.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function goHome(){
+    window.location.href = "index.html";
+}
+
+function showMessage(text){
+
+    const message =
+        document.getElementById("message");
+
+    message.style.display = "block";
+    message.style.color = "#6a00ff";
+    message.innerText = text;
+}
+
+</script>
+
+</body>
+</html>

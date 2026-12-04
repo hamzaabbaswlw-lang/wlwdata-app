@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5420b8">
+  <title>Create Account | WLWDATA</title>  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 22px;
+      background: #f5f2fc;
+      color: #21163b;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 24px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(58, 24, 120, 0.10);
+    }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: #5420b8;
+      color: white;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777083;
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd6eb;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: #5420b8;
+      box-shadow: 0 0 0 3px rgba(84, 32, 184, 0.09);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 23px;
+      border: none;
+      border-radius: 10px;
+      background: #5420b8;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    #message {
+      display: none;
+      padding: 12px;
+      margin-top: 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .login-link {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 20px;
+      color: #777083;
+    }
+
+    .login-link a {
+      color: #5420b8;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .notice {
+      margin-top: 20px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #827b90;
+      text-align: center;
+    }
+  </style></head><body>
+  <main class="card">
+    <div class="logo">WLW</div><h1>Create Account</h1>
+<p class="subtitle">Join WLWDATA for convenient digital services.</p>
+
+<form id="registerForm">
+  <label for="fullName">Full Name</label>
+  <input
+    id="fullName"
+    type="text"
+    autocomplete="name"
+    placeholder="Enter your full name"
+    required
+  >
+
+  <label for="phone">Phone Number</label>
+  <input
+    id="phone"
+    type="tel"
+    autocomplete="tel"
+    placeholder="Enter your phone number"
+    required
+  >
+
+  <label for="email">Email Address</label>
+  <input
+    id="email"
+    type="email"
+    autocomplete="email"
+    placeholder="you@example.com"
+    required
+  >
+
+  <label for="password">Password</label>
+  <input
+    id="password"
+    type="password"
+    autocomplete="new-password"
+    minlength="6"
+    placeholder="At least 6 characters"
+    required
+  >
+
+  <button id="submitButton" type="submit">
+    Create Account
+  </button>
+
+  <div id="message" role="status" aria-live="polite"></div>
+</form>
+
+<p class="login-link">
+  Already have an account?
+  <a href="login.html">Login</a>
+</p>
+
+<p class="notice">
+  WLWDATA — Digital Services Platform
+</p>
+
+  </main>  <script type="module">
+    import { registerUser } from "./firebase.js";
+
+    const form = document.getElementById("registerForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    function showMessage(text, success = false) {
+      message.style.display = "block";
+      message.style.background = success ? "#e8f8ee" : "#fff0f0";
+      message.style.color = success ? "#176534" : "#a32323";
+      message.textContent = text;
+    }
+
+    function friendlyError(error) {
+      const errors = {
+        "auth/email-already-in-use": "This email already has an account. Please log in.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/weak-password": "Please use a stronger password with at least 6 characters.",
+        "auth/network-request-failed": "Network error. Check your internet and try again.",
+        "auth/operation-not-allowed": "Email/password registration is not enabled in Firebase Authentication.",
+        "permission-denied": "Firestore denied the profile save. Check your Firestore Rules."
+      };
+
+      return errors[error.code] ||
+        error.message ||
+        "Registration failed. Please try again.";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      button.disabled = true;
+      button.textContent = "Creating account...";
+      message.style.display = "none";
+
+      try {
+        await registerUser(fullName, email, password, phone);
+
+        showMessage(
+          "Account created successfully! You can now log in.",
+          true
+        );
+
+        form.reset();
+
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1500);
+
+      } catch (error) {
+        console.error("Registration error:", error);
+        showMessage(friendlyError(error));
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+      }
+    });
+  </script></body>
+</html>

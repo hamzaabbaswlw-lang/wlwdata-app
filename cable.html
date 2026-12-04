@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cable TV | WLWDATA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3ff;color:#211044}
+header{background:#5b21b6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header a{color:white;text-decoration:none;font-weight:bold}
+header h2{margin:18px 0 5px}
+header p{margin:0;color:#ede9fe}
+.container{padding:20px;max-width:520px;margin:auto}
+.card{background:white;padding:20px;border-radius:18px;box-shadow:0 4px 15px #24104a10}
+label{display:block;font-weight:bold;margin:16px 0 8px}
+input,select{width:100%;padding:14px;border:1px solid #ddd6fe;border-radius:10px;font-size:16px;background:white}
+button{width:100%;padding:15px;background:#6d28d9;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px}
+.note{background:#fef3c7;color:#92400e;padding:13px;border-radius:10px;line-height:1.5;font-size:13px;margin-top:18px}
+#status{margin-top:15px;line-height:1.5}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Back to Dashboard</a>
+<h2>Cable TV 📺</h2>
+<p>Renew your television subscription</p>
+</header><div class="container">
+<div class="card">
+<h3>Cable Subscription</h3><form id="cableForm">
+<label for="provider">Cable Provider</label>
+<select id="provider" required>
+<option value="">Select provider</option>
+<option value="DSTV">DStv</option>
+<option value="GOTV">GOtv</option>
+<option value="STARTIMES">StarTimes</option>
+</select><label for="smartcard">Smartcard / IUC Number</label>
+<input id="smartcard" type="text" inputmode="numeric"
+placeholder="Enter decoder number" maxlength="30" required>
+
+<label for="plan">Subscription Plan</label>
+<select id="plan" required>
+
+<option value="">Select provider first</option>
+</select><label for="phone">Phone Number</label>
+<input id="phone" type="tel" inputmode="numeric"
+placeholder="08012345678" pattern="[0-9]{11}" maxlength="11" required>
+
+<div class="note">
+<strong>Important:</strong> Plan prices, smartcard verification and
+live subscription renewal are not connected yet. No payment will be made.
+</div><button type="submit">Continue</button>
+
+<div id="status" role="status"></div>
+</form>
+</div>
+</div><footer>WLWDATA LIVE · Cable TV Services</footer><script type="module">
+import {auth,onAuthStateChanged} from "./firebase.js";
+
+const form=document.getElementById("cableForm");
+const provider=document.getElementById("provider");
+const plan=document.getElementById("plan");
+const status=document.getElementById("status");
+let signedIn=false;
+
+const plans={
+  DSTV:["DStv Compact — sample plan","DStv Compact Plus — sample plan","DStv Premium — sample plan"],
+  GOTV:["GOtv Smallie — sample plan","GOtv Jinja — sample plan","GOtv Jolli — sample plan","GOtv Max — sample plan"],
+  STARTIMES:["StarTimes Nova — sample plan","StarTimes Basic — sample plan","StarTimes Smart — sample plan"]
+};
+
+onAuthStateChanged(auth,user=>{
+  signedIn=!!user;
+  if(!user){
+    status.textContent="Please log in before continuing.";
+    status.style.color="#b91c1c";
+  }else{
+    status.textContent="";
+  }
+});
+
+provider.addEventListener("change",()=>{
+  plan.innerHTML='<option value="">Select subscription plan</option>';
+  (plans[provider.value]||[]).forEach(name=>{
+    const option=document.createElement("option");
+    option.value=name;
+    option.textContent=name;
+    plan.appendChild(option);
+  });
+});
+
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+
+  if(!signedIn){
+    status.textContent="Please log in first.";
+    status.style.color="#b91c1c";
+    return;
+  }
+
+  const phone=document.getElementById("phone").value.trim();
+  const smartcard=document.getElementById("smartcard").value.trim();
+
+  if(!/^[0-9]{11}$/.test(phone)){
+    status.textContent="Enter a valid 11-digit Nigerian phone number.";
+    status.style.color="#b91c1c";
+    return;
+  }
+
+  if(!/^[0-9]{5,30}$/.test(smartcard)){
+    status.textContent="Enter a valid decoder number.";
+    status.style.color="#b91c1c";
+    return;
+  }
+
+  status.textContent=
+    "The page is ready, but the live cable TV API is not connected. "+
+    "No subscription has been renewed and no money has been deducted.";
+  status.style.color="#92400e";
+});
+</script></body>
+</html>

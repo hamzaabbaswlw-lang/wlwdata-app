@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | WLWDATA</title><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3ff;color:#211044}
+header{background:#5b21b6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header a{color:white;text-decoration:none;font-weight:bold}
+header h2{margin:18px 0 5px}
+header p{margin:0;color:#ede9fe}
+.container{padding:20px;max-width:520px;margin:auto}
+.card{background:white;padding:20px;border-radius:18px;margin-bottom:16px;box-shadow:0 4px 15px #24104a10}
+.avatar{width:76px;height:76px;border-radius:50%;background:#ede9fe;color:#5b21b6;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;margin:auto}
+.name{text-align:center;font-size:20px;font-weight:bold;margin-top:12px}
+.email{text-align:center;color:#777;margin-top:6px;word-break:break-word}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ddd6fe;border-radius:10px;font-size:15px;background:#f9f8ff}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#6d28d9;color:white;font-size:15px;font-weight:bold;margin-top:18px}
+.secondary{background:#ede9fe;color:#5b21b6}
+#status{margin-top:14px;line-height:1.5;word-break:break-word}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+</style></head><body>
+<header>
+<a href="index.html">← Back to Dashboard</a>
+<h2>My Profile 👤</h2>
+<p>Manage your WLWDATA account</p>
+</header><div class="container"><div class="card">
+<div class="avatar" id="avatar">W</div>
+<div class="name" id="displayName">Loading profile...</div>
+<div class="email" id="displayEmail"></div>
+</div><div class="card">
+<h3>Account Information</h3><label for="fullName">Full Name</label>
+<input id="fullName" type="text" maxlength="100" readonly>
+
+<label for="email">Email Address</label>
+<input id="email" type="email" readonly>
+
+<label for="phone">Phone Number</label>
+<input id="phone" type="tel" maxlength="20" placeholder="No phone number saved" readonly>
+
+<div id="status" role="status"></div><button id="resetPassword" type="button" class="secondary">
+Send Password Reset Email
+</button><button id="logout" type="button">Log Out</button>
+
+</div></div><footer>WLWDATA LIVE · Account Profile</footer><script type="module">
+import {
+  auth,
+  db,
+  onAuthStateChanged,
+  logoutUser
+} from "./firebase.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import {
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const displayName=document.getElementById("displayName");
+const displayEmail=document.getElementById("displayEmail");
+const fullName=document.getElementById("fullName");
+const emailInput=document.getElementById("email");
+const phoneInput=document.getElementById("phone");
+const avatar=document.getElementById("avatar");
+const status=document.getElementById("status");
+
+let currentUser=null;
+
+onAuthStateChanged(auth,async user=>{
+  currentUser=user;
+
+  if(!user){
+    window.location.replace("login.html");
+    return;
+  }
+
+  status.textContent="Loading your account information...";
+
+  try{
+    const snapshot=await getDoc(doc(db,"Users",user.uid));
+    const profile=snapshot.exists()?snapshot.data():{};
+
+    const name=profile.fullName || user.displayName || "WLWDATA User";
+    const userEmail=profile.email || user.email || "";
+    const phone=profile.phone || "";
+
+    displayName.textContent=name;
+    displayEmail.textContent=userEmail;
+    fullName.value=name;
+    emailInput.value=userEmail;
+    phoneInput.value=phone;
+    avatar.textContent=name.trim().charAt(0).toUpperCase() || "W";
+
+    status.textContent="";
+  }catch(error){
+    console.error(error);
+    displayName.textContent=user.displayName || "WLWDATA User";
+    displayEmail.textContent=user.email || "";
+    fullName.value=user.displayName || "";
+    emailInput.value=user.email || "";
+    phoneInput.value="";
+    status.textContent="Could not load the saved profile. Check Firestore security rules.";
+  }
+});
+
+document.getElementById("resetPassword").addEventListener("click",async()=>{
+  if(!currentUser || !currentUser.email){
+    status.textContent="No email address is available for this account.";
+    return;
+  }
+
+  try{
+    await sendPasswordResetEmail(auth,currentUser.email);
+    status.textContent="Password reset email sent. Check your inbox.";
+  }catch(error){
+    status.textContent=error.message || "Unable to send password reset email.";
+  }
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  try{
+    await logoutUser();
+    window.location.replace("login.html");
+  }catch(error){
+    status.textContent="Unable to log out. Please try again.";
+  }
+});
+</script></body>
+</html>

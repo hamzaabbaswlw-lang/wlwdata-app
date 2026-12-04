@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5420b8">
+  <title>Login | WLWDATA</title>  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 22px;
+      background: #f5f2fc;
+      color: #21163b;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 24px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(58, 24, 120, 0.10);
+    }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: #5420b8;
+      color: white;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777083;
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd6eb;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: #5420b8;
+      box-shadow: 0 0 0 3px rgba(84, 32, 184, 0.09);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 23px;
+      border: none;
+      border-radius: 10px;
+      background: #5420b8;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    #message {
+      display: none;
+      padding: 12px;
+      margin-top: 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+
+    a {
+      color: #5420b8;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .notice {
+      margin-top: 24px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #827b90;
+      text-align: center;
+    }
+  </style></head><body>
+  <main class="card">
+    <div class="logo">WLW</div><h1>Welcome Back</h1>
+<p class="subtitle">Login to your WLWDATA account.</p>
+
+<form id="loginForm">
+  <label for="email">Email Address</label>
+  <input
+    id="email"
+    type="email"
+    autocomplete="email"
+    placeholder="Enter your email"
+    required
+  >
+
+  <label for="password">Password</label>
+  <input
+    id="password"
+    type="password"
+    autocomplete="current-password"
+    placeholder="Enter your password"
+    required
+  >
+
+  <button id="loginButton" type="submit">Login</button>
+
+  <div id="message" role="status" aria-live="polite"></div>
+</form>
+
+<div class="links">
+  <a href="register.html">Create Account</a>
+  <a href="#" id="forgotPassword">Forgot Password?</a>
+</div>
+
+<p class="notice">WLWDATA — Digital Services Platform</p>
+
+  </main>  <script type="module">
+    import { loginUser } from "./firebase.js";
+    import {
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { auth } from "./firebase.js";
+
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("loginButton");
+    const message = document.getElementById("message");
+
+    function showMessage(text, success = false) {
+      message.style.display = "block";
+      message.style.background = success ? "#e8f8ee" : "#fff0f0";
+      message.style.color = success ? "#176534" : "#a32323";
+      message.textContent = text;
+    }
+
+    function friendlyError(error) {
+      const errors = {
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/user-not-found": "No account was found with this email.",
+        "auth/wrong-password": "Incorrect password.",
+        "auth/invalid-email": "Enter a valid email address.",
+        "auth/too-many-requests": "Too many attempts. Please wait and try again.",
+        "auth/network-request-failed": "Network error. Check your internet."
+      };
+
+      return errors[error.code] || error.message || "Login failed.";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      button.textContent = "Logging in...";
+      message.style.display = "none";
+
+      try {
+        await loginUser(
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+
+        showMessage("Login successful. Opening your dashboard...", true);
+
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 800);
+
+      } catch (error) {
+        console.error("Login error:", error);
+        showMessage(friendlyError(error));
+      } finally {
+        button.disabled = false;
+        button.textContent = "Login";
+      }
+    });
+
+    document.getElementById("forgotPassword").addEventListener("click", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+
+      if (!email) {
+        showMessage("Enter your email address first, then tap Forgot Password.");
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage("If the account exists, a password reset email has been sent.", true);
+      } catch (error) {
+        console.error("Password reset error:", error);
+        showMessage(friendlyError(error));
+      }
+    });
+  </script></body>
+</html>

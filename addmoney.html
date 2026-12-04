@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5420b8">
+  <title>WLWDATA | Add Money</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:20px;min-height:100vh;background:#f5f1ff;color:#28164d;font-family:Arial,sans-serif}
+    .container{max-width:440px;margin:20px auto}
+    .back{display:inline-block;margin-bottom:20px;color:#7138d8;text-decoration:none;font-weight:bold}
+    .card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 30px #28164d10;margin-bottom:16px}
+    .logo{color:#7138d8;font-size:25px;font-weight:800}
+    h2{margin:12px 0 8px}
+    .muted{color:#777;line-height:1.5}
+    label{display:block;margin:22px 0 8px;font-weight:bold}
+    input{width:100%;padding:14px;border:1px solid #ded5f2;border-radius:10px;font-size:15px}
+    button{width:100%;padding:15px;margin-top:16px;border:0;border-radius:10px;background:#7138d8;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}
+    #message,#verifyMessage{margin-top:14px;line-height:1.5;overflow-wrap:anywhere}
+    .notice{margin-top:20px;padding:12px;background:#f2edff;color:#55309b;border-radius:10px;font-size:13px;line-height:1.5}
+    .secondary{background:#eee8fb;color:#5420b8}
+    .divider{height:1px;background:#eee7f8;margin:22px 0}
+    .balance{font-size:23px;font-weight:800;color:#5420b8;margin-top:8px}
+  </style>
+</head>
+<body>
+<main class="container">
+  <a class="back" href="index.html">← Back to Dashboard</a>
+
+  <section class="card">
+    <div class="logo">WLWDATA</div>
+    <h2>Add Money</h2>
+    <p class="muted">Fund your wallet securely using Paystack.</p>
+
+    <form id="fundForm">
+      <label for="amount">Amount (₦)</label>
+      <input id="amount" type="number" min="100" max="500000" step="1" placeholder="Enter amount, e.g. 1000" required>
+      <button id="payButton" type="submit">Continue to Payment</button>
+      <div id="message" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="notice">Your wallet is credited only after Paystack confirms the payment.</div>
+
+    <div class="divider"></div>
+    <h2>Verify an existing payment</h2>
+    <p class="muted">If Paystack showed Success but your wallet was not updated, enter the transaction reference from your Paystack receipt. Do not pay again.</p>
+    <label for="reference">Paystack transaction reference</label>
+    <input id="reference" type="text" autocomplete="off" placeholder="WLW-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    <button id="verifyButton" type="button" class="secondary">Verify Payment & Update Wallet</button>
+    <div id="verifyMessage" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <div class="muted">Current wallet balance</div>
+    <div class="balance" id="walletBalance">Loading...</div>
+    <button id="refreshBalance" type="button" class="secondary">Refresh Wallet Balance</button>
+  </section>
+</main>
+
+<script type="module">
+  import { auth, onAuthStateChanged } from "./firebase.js";
+
+  const API_URL = "https://wlwdataapp-backend-api.onrender.com";
+  const form = document.getElementById("fundForm");
+  const amountInput = document.getElementById("amount");
+  const payButton = document.getElementById("payButton");
+  const message = document.getElementById("message");
+  const referenceInput = document.getElementById("reference");
+  const verifyButton = document.getElementById("verifyButton");
+  const verifyMessage = document.getElementById("verifyMessage");
+  const walletBalance = document.getElementById("walletBalance");
+  const refreshBalanceButton = document.getElementById("refreshBalance");
+
+  let currentUser = null;
+  let authReady = false;
+
+  function showMessage(element, text, color = "#55309b") {
+    element.style.color = color;
+    element.textContent = text;
+  }
+
+  async function getToken() {
+    if (!currentUser) throw new Error("Please login again.");
+    return currentUser.getIdToken(true);
+  }
+
+  async function refreshWallet() {
+    if (!currentUser) return;
+    walletBalance.textContent = "Loading...";
+    try {
+      const token = await getToken();
+      const response = await fetch(`${API_URL}/api/wallet`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not load wallet.");
+      const amount = Number(result.walletBalance ?? (Number(result.walletBalanceKobo || 0) / 100));
+      walletBalance.textContent = `₦${amount.toLocaleString("en-NG", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+    } catch (error) {
+      walletBalance.textContent = "Unable to load";
+      console.error("Wallet refresh error:", error);
+    }
+  }
+
+  async function verifyPayment(reference) {
+    const cleanReference = String(reference || "").trim();
+    if (!cleanReference) {
+      showMessage(verifyMessage, "Enter your Paystack reference first.", "#c62828");
+      return;
+    }
+    if (!/^WLW-[A-Za-z0-9-]+$/.test(cleanReference)) {
+      showMessage(verifyMessage, "This reference format does not look like a WLWDATA payment reference.", "#c62828");
+      return;
+    }
+
+    verifyButton.disabled = true;
+    verifyButton.textContent = "Verifying with Paystack...";
+    showMessage(verifyMessage, "Please wait. We are checking the payment securely.");
+
+    try {
+      const token = await getToken();
+      const response = await fetch(`${API_URL}/api/wallet/fund/verify`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ reference: cleanReference })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || result.error || "Payment verification failed.");
+      }
+
+      showMessage(
+        verifyMessage,
+        result.alreadyCredited
+          ? "This payment was already credited to your wallet. No duplicate credit was made."
+          : "Payment confirmed! Your wallet has been credited successfully.",
+        "#16803c"
+      );
+      await refreshWallet();
+    } catch (error) {
+      console.error("Payment verification error:", error);
+      showMessage(verifyMessage, error.message || "Could not verify payment. Please try again.", "#c62828");
+    } finally {
+      verifyButton.disabled = false;
+      verifyButton.textContent = "Verify Payment & Update Wallet";
+    }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    authReady = true;
+    currentUser = user;
+    if (!user) {
+      window.location.replace("login.html");
+      return;
+    }
+
+    showMessage(message, "Account connected. You can fund your wallet.");
+    await refreshWallet();
+
+    const params = new URLSearchParams(window.location.search);
+    const returnedReference = params.get("reference") || params.get("trxref");
+    if (returnedReference) {
+      referenceInput.value = returnedReference;
+      await verifyPayment(returnedReference);
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!authReady || !currentUser) {
+      showMessage(message, "Please wait or login again.", "#c62828");
+      return;
+    }
+
+    const amount = Number(amountInput.value);
+    if (!Number.isSafeInteger(amount) || amount < 100 || amount > 500000) {
+      showMessage(message, "Enter an amount between ₦100 and ₦500,000.", "#c62828");
+      return;
+    }
+
+    payButton.disabled = true;
+    payButton.textContent = "Connecting to Paystack...";
+    showMessage(message, "Please wait. Initializing secure payment...");
+
+    try {
+      const token = await getToken();
+      const response = await fetch(`${API_URL}/api/wallet/fund/initialize`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ amountNaira: amount })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || result.error || "Payment initialization failed.");
+      }
+
+      const paymentUrl = result.authorizationUrl || result.authorization_url || result.data?.authorization_url;
+      if (!paymentUrl) throw new Error("Paystack payment link was not returned.");
+
+      showMessage(message, "Payment initialized. Redirecting to Paystack...");
+      window.location.href = paymentUrl;
+    } catch (error) {
+      console.error("WLWDATA payment error:", error);
+      showMessage(message, error.message || "Something went wrong. Please try again.", "#c62828");
+      payButton.disabled = false;
+      payButton.textContent = "Continue to Payment";
+    }
+  });
+
+  verifyButton.addEventListener("click", () => verifyPayment(referenceInput.value));
+  refreshBalanceButton.addEventListener("click", refreshWallet);
+</script>
+</body>
+</html>

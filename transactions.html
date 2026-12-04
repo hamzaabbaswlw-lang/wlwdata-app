@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b21b6">
+<title>Transactions | WLWDATA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3ff;color:#211044;padding-bottom:25px}
+header{background:#5b21b6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header a{color:white;text-decoration:none;font-weight:bold}
+header h2{margin:18px 0 5px}
+header p{margin:0;color:#ede9fe}
+.container{padding:20px;max-width:650px;margin:auto}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:14px;box-shadow:0 4px 15px #24104a10}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+.summary-item{background:#f5f3ff;padding:13px;border-radius:12px}
+.summary-item small{color:#777}
+.summary-item strong{display:block;margin-top:6px;font-size:20px}
+.filters{display:flex;gap:10px;margin:15px 0}
+select{width:100%;padding:13px;border:1px solid #ddd6fe;border-radius:10px;background:white;color:#211044;outline:none}
+.transaction{padding:16px 0;border-bottom:1px solid #eee}
+.transaction:last-child{border-bottom:0}
+.tx-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.title{font-weight:bold;font-size:15px}
+.amount{font-weight:bold;font-size:16px;white-space:nowrap}
+.meta{font-size:12px;color:#777;margin-top:7px;line-height:1.7;overflow-wrap:anywhere}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;margin-top:8px;text-transform:capitalize}
+.success{background:#dcfce7;color:#166534}
+.pending{background:#fef3c7;color:#92400e}
+.failed{background:#fee2e2;color:#991b1b}
+.other{background:#ede9fe;color:#5b21b6}
+.empty{text-align:center;color:#777;line-height:1.6;padding:30px 5px}
+#status{line-height:1.5;color:#92400e;font-size:13px}
+.refresh{width:100%;border:0;padding:13px;border-radius:10px;background:#5b21b6;color:white;font-weight:bold;cursor:pointer;margin-top:12px}
+.refresh:disabled{opacity:.65;cursor:wait}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Back to Dashboard</a>
+<h2>Transactions 📄</h2>
+<p>View your account activity</p>
+</header>
+
+<div class="container">
+ <div class="card">
+  <h3>Transaction Overview</h3>
+  <div class="summary">
+   <div class="summary-item"><small>Total Transactions</small><strong id="total">0</strong></div>
+   <div class="summary-item"><small>Successful</small><strong id="successful">0</strong></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Transaction History</h3>
+  <div class="filters">
+   <select id="filter" aria-label="Filter transactions">
+    <option value="all">All transactions</option>
+    <option value="success">Successful</option>
+    <option value="pending">Pending</option>
+    <option value="processing">Processing</option>
+    <option value="review_required">Under review</option>
+    <option value="failed">Failed</option>
+    <option value="refunded">Refunded</option>
+   </select>
+  </div>
+  <div id="status" role="status" aria-live="polite">Loading transactions...</div>
+  <div id="list"></div>
+  <button class="refresh" id="refresh" type="button">Refresh Transactions</button>
+ </div>
+</div>
+<footer>WLWDATA LIVE · Transaction History</footer>
+
+<script type="module">
+import {auth,onAuthStateChanged} from "./firebase.js";
+
+const API="https://wlwdataapp-backend-api.onrender.com";
+const statusEl=document.getElementById("status");
+const listEl=document.getElementById("list");
+const filterEl=document.getElementById("filter");
+const totalEl=document.getElementById("total");
+const successfulEl=document.getElementById("successful");
+const refreshBtn=document.getElementById("refresh");
+
+let transactions=[];
+let currentUser=null;
+let loading=false;
+
+function money(tx){
+ let naira;
+ if(tx.amountKobo!==undefined && tx.amountKobo!==null){
+  naira=Number(tx.amountKobo)/100;
+ }else if(tx.amountNaira!==undefined && tx.amountNaira!==null){
+  naira=Number(tx.amountNaira);
+ }else if(tx.amount!==undefined && tx.amount!==null){
+  naira=Number(tx.amount);
+ }else{
+  naira=0;
+ }
+ if(!Number.isFinite(naira)) naira=0;
+ return "₦"+naira.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function timestampMillis(value){
+ if(!value) return 0;
+ if(typeof value.toMillis==="function") return value.toMillis();
+ if(typeof value.toDate==="function") return value.toDate().getTime();
+ if(typeof value==="number") return value<1000000000000?value*1000:value;
+ if(typeof value==="string"){
+  const parsed=Date.parse(value);
+  return Number.isNaN(parsed)?0:parsed;
+ }
+ if(typeof value==="object"){
+  if(typeof value._seconds==="number") return value._seconds*1000+(value._nanoseconds||0)/1e6;
+  if(typeof value.seconds==="number") return value.seconds*1000+(value.nanoseconds||0)/1e6;
+ }
+ return 0;
+}
+
+function formatDate(value){
+ const ms=timestampMillis(value);
+ if(!ms) return "Date unavailable";
+ const date=new Date(ms);
+ if(Number.isNaN(date.getTime())) return "Date unavailable";
+ return date.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});
+}
+
+function getTitle(tx){
+ const type=String(tx.type||tx.transactionType||"transaction").toLowerCase();
+ const titles={
+  data_purchase:"Data Purchase",
+  airtime_purchase:"Airtime Purchase",
+  funding:"Wallet Funding",
+  wallet_funding:"Wallet Funding",
+  admin_credit:"Admin Wallet Credit",
+  admin_debit:"Admin Wallet Debit",
+  wallet_credit:"Wallet Credit",
+  wallet_debit:"Wallet Debit"
+ };
+ if(titles[type]) return titles[type];
+ return type.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function getStatus(tx){
+ const value=String(tx.status||"unknown").toLowerCase().trim();
+ if(["success","successful","completed","delivered"].includes(value)) return "success";
+ if(["pending","processing","review_required","refunded"].includes(value)) return value;
+ if(["failed","fail","error","rejected","cancelled","canceled","initialize_failed"].includes(value)) return value==="refunded"?"refunded":"failed";
+ return value;
+}
+
+function renderTransactions(){
+ listEl.replaceChildren();
+ const filter=filterEl.value;
+ const filtered=transactions.filter(tx=>filter==="all"||getStatus(tx)===filter);
+
+ if(!filtered.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=transactions.length?"No transactions match this filter.":"No transactions found yet.";
+  listEl.appendChild(empty);
+  return;
+ }
+
+ filtered.forEach(tx=>{
+  const row=document.createElement("div");
+  row.className="transaction";
+
+  const top=document.createElement("div");
+  top.className="tx-top";
+
+  const title=document.createElement("div");
+  title.className="title";
+  title.textContent=getTitle(tx);
+
+  const amount=document.createElement("div");
+  amount.className="amount";
+  amount.textContent=money(tx);
+  top.append(title,amount);
+
+  const details=document.createElement("div");
+  details.className="meta";
+  const info=[];
+  if(tx.network) info.push("Network: "+tx.network);
+  if(tx.planName) info.push("Plan: "+tx.planName);
+  if(tx.phone) info.push("Phone: "+tx.phone);
+  if(tx.airtimeType) info.push("Type: "+tx.airtimeType);
+  info.push("Reference: "+(tx.reference||tx.id||"—"));
+  info.push("Date: "+formatDate(tx.createdAt||tx.updatedAt||tx.created_at));
+  details.textContent=info.join(" · ");
+
+  const badge=document.createElement("span");
+  const state=getStatus(tx);
+  badge.className="status "+(state==="success"?"success":
+   ["pending","processing","review_required"].includes(state)?"pending":
+   ["failed","refunded"].includes(state)?"failed":"other");
+  badge.textContent=state.replaceAll("_"," ");
+
+  row.append(top,details,badge);
+  listEl.appendChild(row);
+ });
+}
+
+async function loadTransactions(){
+ if(!currentUser){
+  statusEl.textContent="Please log in to view your transactions.";
+  return;
+ }
+ if(loading) return;
+ loading=true;
+ refreshBtn.disabled=true;
+ refreshBtn.textContent="Loading...";
+ statusEl.textContent="Loading transactions...";
+
+ try{
+  const token=await currentUser.getIdToken(true);
+  const response=await fetch(API+"/api/wallet/transactions",{
+   method:"GET",
+   headers:{"Authorization":"Bearer "+token,"Accept":"application/json"}
+  });
+
+  let result;
+  try{result=await response.json();}
+  catch{throw new Error("Server returned an invalid response. Please try again.");}
+
+  if(!response.ok||result.success!==true){
+   if(response.status===404){
+    throw new Error("Transaction history route is not yet available on the backend. Please contact support.");
+   }
+   throw new Error(result.message||"Unable to load transactions.");
+  }
+
+  transactions=Array.isArray(result.transactions)?result.transactions:[];
+  transactions.sort((a,b)=>timestampMillis(b.createdAt||b.updatedAt)-timestampMillis(a.createdAt||a.updatedAt));
+
+  totalEl.textContent=String(result.total??transactions.length);
+  successfulEl.textContent=String(transactions.filter(tx=>getStatus(tx)==="success").length);
+  statusEl.textContent="";
+  renderTransactions();
+ }catch(error){
+  console.error("Transaction history error:",error);
+  statusEl.textContent=error.message||"Unable to load transactions. Please try again.";
+ }finally{
+  loading=false;
+  refreshBtn.disabled=false;
+  refreshBtn.textContent="Refresh Transactions";
+ }
+}
+
+filterEl.addEventListener("change",renderTransactions);
+refreshBtn.addEventListener("click",loadTransactions);
+
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ if(user){
+  loadTransactions();
+ }else{
+  transactions=[];
+  totalEl.textContent="0";
+  successfulEl.textContent="0";
+  listEl.replaceChildren();
+  statusEl.textContent="Please log in to view your transactions.";
+ }
+});
+</script>
+</body>
+</html>

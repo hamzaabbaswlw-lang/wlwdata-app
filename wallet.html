@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5420b8">
+  <title>My Wallet | WLWDATA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f2fc;
+      color: #25163e;
+      padding: 20px 15px 40px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: auto;
+    }
+
+    .back {
+      display: inline-block;
+      color: #5420b8;
+      font-weight: bold;
+      text-decoration: none;
+      margin-bottom: 22px;
+    }
+
+    .heading {
+      font-size: 26px;
+      margin-bottom: 7px;
+    }
+
+    .subtitle {
+      color: #777083;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 23px;
+    }
+
+    .balance-card {
+      background: #5420b8;
+      color: white;
+      border-radius: 20px;
+      padding: 25px 22px;
+      box-shadow: 0 10px 25px rgba(84, 32, 184, .15);
+    }
+
+    .balance-label {
+      color: #e1d5ff;
+      font-size: 13px;
+    }
+
+    .balance {
+      font-size: 31px;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .balance-note {
+      font-size: 12px;
+      color: #e1d5ff;
+      line-height: 1.5;
+    }
+
+    .section-title {
+      font-size: 18px;
+      margin: 28px 0 15px;
+    }
+
+    .form-card {
+      background: white;
+      padding: 22px;
+      border-radius: 17px;
+      box-shadow: 0 5px 20px rgba(47, 22, 92, .05);
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 8px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd6eb;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #5420b8;
+    }
+
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .amount {
+      padding: 10px 4px;
+      border: 1px solid #d8c9f4;
+      border-radius: 8px;
+      color: #5420b8;
+      background: #f7f3ff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .primary-button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      background: #5420b8;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .notice {
+      margin-top: 20px;
+      color: #777083;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .history-card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      color: #777083;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .history-link {
+      display: block;
+      margin-top: 12px;
+      color: #5420b8;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <a class="back" href="index.html">← Back to Dashboard</a>
+
+    <h1 class="heading">My Wallet</h1>
+    <p class="subtitle">
+      Manage your WLWDATA wallet and fund your account securely.
+    </p>
+
+    <section class="balance-card">
+      <p class="balance-label">Available Balance</p>
+      <h2 class="balance" id="balance">₦0.00</h2>
+      <p class="balance-note" id="balanceNote">
+        Loading your wallet balance...
+      </p>
+    </section>
+
+    <h2 class="section-title">Fund Wallet</h2>
+
+    <section class="form-card">
+      <form id="fundForm">
+
+        <label for="amount">Amount (₦)</label>
+
+        <input
+          id="amount"
+          type="number"
+          min="100"
+          max="500000"
+          step="1"
+          inputmode="numeric"
+          placeholder="Enter amount (minimum ₦100)"
+          required
+        >
+
+        <div class="quick-amounts">
+          <button class="amount" type="button" data-amount="1000">₦1,000</button>
+          <button class="amount" type="button" data-amount="2000">₦2,000</button>
+          <button class="amount" type="button" data-amount="5000">₦5,000</button>
+        </div>
+
+        <button class="primary-button" id="fundButton" type="submit">
+          Continue to Payment
+        </button>
+
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+      </form>
+
+      <p class="notice">
+        Payments are processed through Paystack. Your wallet is credited
+        only after the payment has been successfully verified.
+        Never send money to anyone claiming to fund your wallet manually.
+      </p>
+    </section>
+
+    <h2 class="section-title">Transaction History</h2>
+
+    <section class="history-card">
+      View your wallet transactions and payment records here.
+
+      <a class="history-link" href="transactions.html">
+        View All Transactions →
+      </a>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      onAuthStateChanged
+    } from "./firebase.js";
+
+    import {
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const API_BASE =
+      "https://wlwdataapp-backend-api.onrender.com";
+
+    const balanceElement = document.getElementById("balance");
+    const balanceNote = document.getElementById("balanceNote");
+    const form = document.getElementById("fundForm");
+    const amountInput = document.getElementById("amount");
+    const fundButton = document.getElementById("fundButton");
+    const message = document.getElementById("message");
+
+    let currentUser = null;
+
+    function formatNaira(amount) {
+      return Number(amount).toLocaleString("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        minimumFractionDigits: 2
+      });
+    }
+
+    function showMessage(text, success = false) {
+      message.style.display = "block";
+      message.style.background = success ? "#e8f8ee" : "#fff0f0";
+      message.style.color = success ? "#176534" : "#a32323";
+      message.textContent = text;
+    }
+
+    async function loadWallet(user) {
+      try {
+        const snapshot = await getDoc(doc(db, "Users", user.uid));
+
+        if (!snapshot.exists()) {
+          balanceElement.textContent = "₦0.00";
+          balanceNote.textContent = "Wallet profile was not found.";
+          return;
+        }
+
+        const data = snapshot.data();
+        const balanceKobo = Number(data.walletBalanceKobo ?? 0);
+
+        if (!Number.isFinite(balanceKobo) || balanceKobo < 0) {
+          throw new Error("Invalid wallet balance.");
+        }
+
+        balanceElement.textContent =
+          formatNaira(balanceKobo / 100);
+
+        balanceNote.textContent =
+          "Your confirmed WLWDATA wallet balance.";
+
+      } catch (error) {
+  console.error("Wallet load error:", error);
+
+  balanceNote.textContent =
+    "Wallet Error: " + (error.message || "Unknown error");
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      currentUser = user;
+      await loadWallet(user);
+    });
+
+    document.querySelectorAll("[data-amount]").forEach((button) => {
+      button.addEventListener("click", () => {
+        amountInput.value = button.dataset.amount;
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!currentUser) {
+        showMessage("Please log in before funding your wallet.");
+        return;
+      }
+
+      const amount = Number(amountInput.value);
+
+      if (
+        !Number.isSafeInteger(amount) ||
+        amount < 100 ||
+        amount > 500000
+      ) {
+        showMessage(
+          "Enter a whole-number amount between ₦100 and ₦500,000."
+        );
+        return;
+      }
+
+      fundButton.disabled = true;
+      fundButton.textContent = "Connecting to Paystack...";
+
+      message.style.display = "none";
+
+      try {
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(
+          `${API_BASE}/api/wallet/fund/initialize`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              amountNaira: amount
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message ||
+            result.error ||
+            "Unable to initialize payment."
+          );
+        }
+
+        const paymentUrl =
+          result.authorizationUrl ||
+          result.authorization_url ||
+          result.data?.authorization_url;
+
+        if (!paymentUrl) {
+          throw new Error(
+            "Paystack payment link was not returned."
+          );
+        }
+
+        showMessage(
+          "Payment initialized. Redirecting to Paystack...",
+          true
+        );
+
+        window.location.href = paymentUrl;
+
+      } catch (error) {
+        console.error("Payment initialization error:", error);
+
+        showMessage(
+          error.message ||
+          "Payment could not be started. Please try again."
+        );
+
+        fundButton.disabled = false;
+        fundButton.textContent = "Continue to Payment";
+      }
+    });
+  </script>
+</body>
+</html>

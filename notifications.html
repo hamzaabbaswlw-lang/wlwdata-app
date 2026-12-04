@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | WLWDATA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3ff;color:#211044}
+header{background:#5b21b6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header a{color:white;text-decoration:none;font-weight:bold}
+header h2{margin:18px 0 5px}
+header p{margin:0;color:#ede9fe}
+.container{padding:20px;max-width:600px;margin:auto}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:14px;box-shadow:0 4px 15px #24104a10}
+.notice{padding:15px 0;border-bottom:1px solid #eee}
+.notice:last-child{border-bottom:0}
+.notice-title{font-weight:bold;margin-bottom:7px}
+.notice-body{line-height:1.5;color:#555}
+.notice-date{font-size:12px;color:#888;margin-top:8px}
+.empty{text-align:center;color:#777;padding:25px 5px;line-height:1.5}
+#status{line-height:1.5;color:#92400e}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+</style>
+</head>
+<body><header>
+<a href="index.html">← Back to Dashboard</a>
+<h2>Notifications 🔔</h2>
+<p>Updates about your WLWDATA account</p>
+</header><div class="container">
+<div class="card">
+<h3>Your Notifications</h3>
+<div id="status">Loading notifications...</div>
+<div id="list"></div>
+</div>
+</div><footer>WLWDATA LIVE · Notifications</footer><script type="module">
+import {auth,db,onAuthStateChanged}
+from "./firebase.js";
+
+import {
+  collection,
+  query,
+  where,
+  limit,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const statusEl=document.getElementById("status");
+const listEl=document.getElementById("list");
+
+function showEmpty(message){
+  const box=document.createElement("div");
+  box.className="empty";
+  box.textContent=message;
+  listEl.replaceChildren(box);
+}
+
+onAuthStateChanged(auth,async user=>{
+  listEl.replaceChildren();
+
+  if(!user){
+    statusEl.textContent="Please log in to view notifications.";
+    return;
+  }
+
+  statusEl.textContent="Loading notifications...";
+
+  try{
+    const q=query(
+      collection(db,"Notifications"),
+      where("uid","==",user.uid),
+      limit(50)
+    );
+
+    const result=await getDocs(q);
+
+    statusEl.textContent="";
+
+    if(result.empty){
+      showEmpty("You have no notifications yet.");
+      return;
+    }
+
+    const items=result.docs.map(d=>({
+      id:d.id,
+      ...d.data()
+    }));
+
+    items.sort((a,b)=>{
+      const dateA=a.createdAt?.toMillis?.()||0;
+      const dateB=b.createdAt?.toMillis?.()||0;
+      return dateB-dateA;
+    });
+
+    items.forEach(item=>{
+      const notice=document.createElement("div");
+      notice.className="notice";
+
+      const title=document.createElement("div");
+      title.className="notice-title";
+      title.textContent=String(item.title||"WLWDATA Notification");
+
+      const body=document.createElement("div");
+      body.className="notice-body";
+      body.textContent=String(item.message||"You have a new notification.");
+
+      const date=document.createElement("div");
+      date.className="notice-date";
+
+      const timestamp=item.createdAt?.toDate?.();
+      date.textContent=timestamp
+        ? timestamp.toLocaleString()
+        : "Date unavailable";
+
+      notice.append(title,body,date);
+      listEl.appendChild(notice);
+    });
+
+  }catch(error){
+    console.error(error);
+    statusEl.textContent=
+      "Unable to load notifications. Check Firestore security rules.";
+  }
+});
+</script></body>
+</html>

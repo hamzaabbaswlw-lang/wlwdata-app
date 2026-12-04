@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam PINs | WLWDATA</title><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3ff;color:#211044}
+header{background:#5b21b6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header a{color:white;text-decoration:none;font-weight:bold}
+header h2{margin:18px 0 5px}
+header p{margin:0;color:#ede9fe}
+.container{padding:20px;max-width:520px;margin:auto}
+.card{background:white;padding:20px;border-radius:18px;box-shadow:0 4px 15px #24104a10}
+label{display:block;font-weight:bold;margin:16px 0 8px}
+input,select{width:100%;padding:14px;border:1px solid #ddd6fe;border-radius:10px;font-size:16px;background:white}
+button{width:100%;padding:15px;background:#6d28d9;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px}
+.note{background:#fef3c7;color:#92400e;padding:13px;border-radius:10px;line-height:1.5;font-size:13px;margin-top:18px}
+#status{margin-top:15px;line-height:1.5}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+</style></head><body>
+<header>
+<a href="index.html">← Back to Dashboard</a>
+<h2>Exam PINs 🎓</h2>
+<p>Educational PIN services</p>
+</header><div class="container">
+<div class="card">
+<h3>Choose Examination</h3><form id="examForm"><label for="exam">Examination</label>
+<select id="exam" required>
+
+<option value="">Select examination</option>
+<option value="WAEC">WAEC</option>
+<option value="NECO">NECO</option>
+<option value="JAMB">JAMB</option>
+</select><label for="quantity">Quantity</label>
+<select id="quantity" required>
+
+<option value="">Select quantity</option>
+<option value="1">1 PIN</option>
+<option value="2">2 PINs</option>
+<option value="3">3 PINs</option>
+<option value="5">5 PINs</option>
+</select><div class="note">
+<strong>Important:</strong> Live PIN availability, prices and delivery
+are not connected yet. This page will not charge your wallet or deliver
+an examination PIN.
+</div><button type="submit">Continue</button>
+
+<div id="status" role="status"></div>
+</form>
+</div>
+</div><footer>WLWDATA LIVE · Educational Services</footer><script type="module">
+import {auth,onAuthStateChanged} from "./firebase.js";
+
+const form=document.getElementById("examForm");
+const status=document.getElementById("status");
+let signedIn=false;
+
+onAuthStateChanged(auth,user=>{
+  signedIn=!!user;
+  if(!user){
+    status.textContent="Please log in before continuing.";
+    status.style.color="#b91c1c";
+  }else{
+    status.textContent="";
+  }
+});
+
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+
+  if(!signedIn){
+    status.textContent="Please log in first.";
+    status.style.color="#b91c1c";
+    return;
+  }
+
+  status.textContent=
+    "The page is ready, but the live examination PIN API is not connected. "+
+    "No PIN has been purchased and no money has been deducted.";
+  status.style.color="#92400e";
+});
+</script></body>
+</html>
