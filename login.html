@@ -149,14 +149,10 @@
     <div class="logo">WLW</div>
 
     <h1>Welcome Back</h1>
-
-    <p class="subtitle">
-      Login to your WLWDATA account.
-    </p>
+    <p class="subtitle">Login to your WLWDATA account.</p>
 
     <form id="loginForm">
       <label for="email">Email Address</label>
-
       <input
         id="email"
         type="email"
@@ -166,7 +162,6 @@
       >
 
       <label for="password">Password</label>
-
       <input
         id="password"
         type="password"
@@ -175,9 +170,7 @@
         required
       >
 
-      <button id="loginButton" type="submit">
-        Login
-      </button>
+      <button id="loginButton" type="submit">Login</button>
 
       <button
         id="fingerprintButton"
@@ -197,8 +190,8 @@
 
       <button
         id="continueButton"
-        type="button"
         class="hidden"
+        type="button"
       >
         Continue to Dashboard
       </button>
@@ -211,9 +204,7 @@
       <a href="#" id="forgotPassword">Forgot Password?</a>
     </div>
 
-    <p class="notice">
-      WLWDATA — Digital Services Platform
-    </p>
+    <p class="notice">WLWDATA — Digital Services Platform</p>
   </main>
 
   <script type="module">
@@ -235,10 +226,14 @@
     const passwordInput = document.getElementById("password");
 
     const loginButton = document.getElementById("loginButton");
-    const fingerprintButton = document.getElementById("fingerprintButton");
+    const fingerprintButton =
+      document.getElementById("fingerprintButton");
+
     const registerPasskeyButton =
       document.getElementById("registerPasskeyButton");
-    const continueButton = document.getElementById("continueButton");
+
+    const continueButton =
+      document.getElementById("continueButton");
 
     const message = document.getElementById("message");
 
@@ -253,19 +248,14 @@
       const errors = {
         "auth/invalid-credential":
           "Incorrect email or password.",
-
         "auth/user-not-found":
           "No account was found with this email.",
-
         "auth/wrong-password":
           "Incorrect password.",
-
         "auth/invalid-email":
           "Enter a valid email address.",
-
         "auth/too-many-requests":
           "Too many attempts. Please wait and try again.",
-
         "auth/network-request-failed":
           "Network error. Check your internet."
       };
@@ -273,6 +263,151 @@
       return errors[error.code] ||
         error.message ||
         "Login failed.";
+    }
+
+    // Convert base64url strings into binary buffers for WebAuthn.
+    function base64URLToBuffer(value) {
+      if (value instanceof ArrayBuffer) {
+        return value;
+      }
+
+      if (ArrayBuffer.isView(value)) {
+        return value.buffer.slice(
+          value.byteOffset,
+          value.byteOffset + value.byteLength
+        );
+      }
+
+      const base64 = String(value)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+      const padded = base64.padEnd(
+        base64.length + (4 - base64.length % 4) % 4,
+        "="
+      );
+
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      return bytes.buffer;
+    }
+
+    // Handle Firebase/Node Buffer JSON serialization for user.id.
+    function convertUserId(userId) {
+      if (typeof userId === "string") {
+        return base64URLToBuffer(userId);
+      }
+
+      if (userId && userId.type === "Buffer" && userId.data) {
+        return new Uint8Array(userId.data).buffer;
+      }
+
+      if (userId && Array.isArray(userId.data)) {
+        return new Uint8Array(userId.data).buffer;
+      }
+
+      if (Array.isArray(userId)) {
+        return new Uint8Array(userId).buffer;
+      }
+
+      return base64URLToBuffer(userId);
+    }
+
+    function prepareRegistrationOptions(options) {
+      options.challenge =
+        base64URLToBuffer(options.challenge);
+
+      options.user.id =
+        convertUserId(options.user.id);
+
+      if (options.excludeCredentials) {
+        options.excludeCredentials =
+          options.excludeCredentials.map(item => ({
+            ...item,
+            id: base64URLToBuffer(item.id)
+          }));
+      }
+
+      return options;
+    }
+
+    function prepareAuthenticationOptions(options) {
+      options.challenge =
+        base64URLToBuffer(options.challenge);
+
+      if (options.allowCredentials) {
+        options.allowCredentials =
+          options.allowCredentials.map(item => ({
+            ...item,
+            id: base64URLToBuffer(item.id)
+          }));
+      }
+
+      return options;
+    }
+
+    function bufferToBase64URL(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+
+      return btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=/g, "");
+    }
+
+    function credentialToJSON(credential) {
+      if (typeof credential.toJSON === "function") {
+        return credential.toJSON();
+      }
+
+      const response = credential.response;
+
+      const result = {
+        id: credential.id,
+        rawId: bufferToBase64URL(credential.rawId),
+        type: credential.type,
+        response: {
+          clientDataJSON:
+            bufferToBase64URL(response.clientDataJSON)
+        }
+      };
+
+      if (response.attestationObject) {
+        result.response.attestationObject =
+          bufferToBase64URL(response.attestationObject);
+      }
+
+      if (response.authenticatorData) {
+        result.response.authenticatorData =
+          bufferToBase64URL(response.authenticatorData);
+      }
+
+      if (response.signature) {
+        result.response.signature =
+          bufferToBase64URL(response.signature);
+      }
+
+      if (response.userHandle) {
+        result.response.userHandle =
+          bufferToBase64URL(response.userHandle);
+      }
+
+      if (response.getTransports) {
+        result.response.transports =
+          response.getTransports();
+      }
+
+      return result;
     }
 
     async function apiRequest(path, body, token = null) {
@@ -301,74 +436,13 @@
       return data;
     }
 
-    function credentialToJSON(credential) {
-      if (typeof credential.toJSON === "function") {
-        return credential.toJSON();
-      }
+    // ---------------- NORMAL LOGIN ----------------
 
-      function base64url(buffer) {
-        const bytes = new Uint8Array(buffer);
-
-        let binary = "";
-
-        bytes.forEach(byte => {
-          binary += String.fromCharCode(byte);
-        });
-
-        return btoa(binary)
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_")
-          .replace(/=/g, "");
-      }
-
-      const result = {
-        id: credential.id,
-        rawId: base64url(credential.rawId),
-        type: credential.type,
-        response: {}
-      };
-
-      if (credential.response.clientDataJSON) {
-        result.response.clientDataJSON =
-          base64url(credential.response.clientDataJSON);
-      }
-
-      if (credential.response.attestationObject) {
-        result.response.attestationObject =
-          base64url(credential.response.attestationObject);
-      }
-
-      if (credential.response.authenticatorData) {
-        result.response.authenticatorData =
-          base64url(credential.response.authenticatorData);
-      }
-
-      if (credential.response.signature) {
-        result.response.signature =
-          base64url(credential.response.signature);
-      }
-
-      if (credential.response.userHandle) {
-        result.response.userHandle =
-          base64url(credential.response.userHandle);
-      }
-
-      if (credential.response.getTransports) {
-        result.response.transports =
-          credential.response.getTransports();
-      }
-
-      return result;
-    }
-
-    // ---------------- NORMAL FIREBASE LOGIN ----------------
-
-    form.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
       loginButton.disabled = true;
       loginButton.textContent = "Logging in...";
-
       message.style.display = "none";
 
       registerPasskeyButton.classList.add("hidden");
@@ -381,7 +455,7 @@
         );
 
         showMessage(
-          "Login successful. You can now enable fingerprint login or continue.",
+          "Login successful. Enable fingerprint login or continue to your dashboard.",
           true
         );
 
@@ -418,7 +492,7 @@
 
         if (!currentUser) {
           throw new Error(
-            "Please login with your email and password first."
+            "Please login with email and password first."
           );
         }
 
@@ -430,9 +504,13 @@
           token
         );
 
-        const credential = await navigator.credentials.create({
-          publicKey: result.options
-        });
+        const publicKeyOptions =
+          prepareRegistrationOptions(result.options);
+
+        const credential =
+          await navigator.credentials.create({
+            publicKey: publicKeyOptions
+          });
 
         if (!credential) {
           throw new Error(
@@ -450,26 +528,24 @@
 
         showMessage(
           verification.message ||
-          "Fingerprint login registered successfully.",
+          "Fingerprint registration successful.",
           true
         );
 
       } catch (error) {
         console.error("Fingerprint registration error:", error);
-
         showMessage(
           error.message || "Fingerprint registration failed."
         );
 
       } finally {
         registerPasskeyButton.disabled = false;
-
         registerPasskeyButton.textContent =
           "🫆 Enable Fingerprint Login";
       }
     });
 
-    // ---------------- LOGIN WITH FINGERPRINT ----------------
+    // ---------------- FINGERPRINT LOGIN ----------------
 
     fingerprintButton.addEventListener("click", async () => {
       if (!window.PublicKeyCredential ||
@@ -480,7 +556,8 @@
         return;
       }
 
-      const email = emailInput.value.trim().toLowerCase();
+      const email =
+        emailInput.value.trim().toLowerCase();
 
       if (!email) {
         showMessage(
@@ -499,9 +576,13 @@
           { email }
         );
 
-        const credential = await navigator.credentials.get({
-          publicKey: result.options
-        });
+        const publicKeyOptions =
+          prepareAuthenticationOptions(result.options);
+
+        const credential =
+          await navigator.credentials.get({
+            publicKey: publicKeyOptions
+          });
 
         if (!credential) {
           throw new Error(
@@ -536,20 +617,18 @@
 
       } catch (error) {
         console.error("Fingerprint login error:", error);
-
         showMessage(
           error.message || "Fingerprint login failed."
         );
 
       } finally {
         fingerprintButton.disabled = false;
-
         fingerprintButton.textContent =
           "🔐 Login with Fingerprint";
       }
     });
 
-    // ---------------- CONTINUE TO DASHBOARD ----------------
+    // ---------------- CONTINUE ----------------
 
     continueButton.addEventListener("click", () => {
       window.location.href = "index.html";
@@ -558,7 +637,7 @@
     // ---------------- FORGOT PASSWORD ----------------
 
     document.getElementById("forgotPassword")
-      .addEventListener("click", async (event) => {
+      .addEventListener("click", async event => {
         event.preventDefault();
 
         const email = emailInput.value.trim();
@@ -580,10 +659,9 @@
 
         } catch (error) {
           console.error("Password reset error:", error);
-
           showMessage(friendlyError(error));
         }
       });
   </script>
 </body>
-        </html>
+</html>
