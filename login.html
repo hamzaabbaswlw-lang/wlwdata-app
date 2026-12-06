@@ -1,667 +1,410 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#5420b8">
-  <title>Login | WLWDATA</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5420b8">
+<title>Login | WLWDATA</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 22px;
-      background: #f5f2fc;
-      color: #21163b;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 420px;
-      padding: 30px 24px;
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 10px 35px rgba(58, 24, 120, 0.10);
-    }
-
-    .logo {
-      width: 65px;
-      height: 65px;
-      margin: 0 auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 18px;
-      background: #5420b8;
-      color: white;
-      font-size: 23px;
-      font-weight: bold;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 25px;
-      margin-bottom: 8px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #777083;
-      font-size: 14px;
-      margin-bottom: 26px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin: 15px 0 7px;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #ddd6eb;
-      border-radius: 10px;
-      outline: none;
-      font-size: 15px;
-      background: #fff;
-    }
-
-    input:focus {
-      border-color: #5420b8;
-      box-shadow: 0 0 0 3px rgba(84, 32, 184, 0.09);
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 15px;
-      border: none;
-      border-radius: 10px;
-      background: #5420b8;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    .secondary {
-      background: #eee7fb;
-      color: #5420b8;
-      border: 1px solid #d8c9f5;
-    }
-
-    #message {
-      display: none;
-      padding: 12px;
-      margin-top: 16px;
-      border-radius: 9px;
-      font-size: 13px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .links {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 20px;
-      font-size: 13px;
-    }
-
-    a {
-      color: #5420b8;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
-    .notice {
-      margin-top: 24px;
-      font-size: 11px;
-      line-height: 1.6;
-      color: #827b90;
-      text-align: center;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:22px;background:#f5f2fc;color:#21163b}
+.card{width:100%;max-width:420px;padding:30px 24px;background:white;border-radius:20px;box-shadow:0 10px 35px rgba(58,24,120,.10)}
+.logo{width:65px;height:65px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:#5420b8;color:white;font-size:23px;font-weight:bold}
+h1{text-align:center;font-size:25px;margin-bottom:8px}
+.subtitle{text-align:center;color:#777083;font-size:14px;margin-bottom:26px}
+label{display:block;font-size:13px;font-weight:bold;margin:15px 0 7px}
+input{width:100%;padding:14px;border:1px solid #ddd6eb;border-radius:10px;outline:none;font-size:15px;background:white}
+input:focus{border-color:#5420b8;box-shadow:0 0 0 3px rgba(84,32,184,.09)}
+button{width:100%;padding:15px;margin-top:15px;border:none;border-radius:10px;background:#5420b8;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+.secondary{background:#eee7fb;color:#5420b8;border:1px solid #d8c9f5}
+#message{display:none;padding:12px;margin-top:16px;border-radius:9px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.links{display:flex;justify-content:space-between;gap:12px;margin-top:20px;font-size:13px}
+a{color:#5420b8;font-weight:bold;text-decoration:none}
+.notice{margin-top:24px;font-size:11px;line-height:1.6;color:#827b90;text-align:center}
+.hidden{display:none!important}
+</style>
 </head>
 
 <body>
-  <main class="card">
-    <div class="logo">WLW</div>
+<main class="card">
+<div class="logo">WLW</div>
+<h1>Welcome Back</h1>
+<p class="subtitle">Login to your WLWDATA account.</p>
 
-    <h1>Welcome Back</h1>
-    <p class="subtitle">Login to your WLWDATA account.</p>
+<form id="loginForm">
+<label for="email">Email Address</label>
+<input id="email" type="email" autocomplete="email" placeholder="Enter your email" required>
 
-    <form id="loginForm">
-      <label for="email">Email Address</label>
-      <input
-        id="email"
-        type="email"
-        autocomplete="email"
-        placeholder="Enter your email"
-        required
-      >
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
 
-      <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        autocomplete="current-password"
-        placeholder="Enter your password"
-        required
-      >
+<button id="loginButton" type="submit">Login</button>
 
-      <button id="loginButton" type="submit">Login</button>
+<button id="fingerprintButton" class="secondary" type="button">
+🔐 Login with Fingerprint
+</button>
 
-      <button
-        id="fingerprintButton"
-        class="secondary"
-        type="button"
-      >
-        🔐 Login with Fingerprint
-      </button>
+<button id="registerPasskeyButton" class="secondary hidden" type="button">
+🫆 Enable Fingerprint Login
+</button>
 
-      <button
-        id="registerPasskeyButton"
-        class="secondary hidden"
-        type="button"
-      >
-        🫆 Enable Fingerprint Login
-      </button>
+<button id="continueButton" class="hidden" type="button">
+Continue to Dashboard
+</button>
 
-      <button
-        id="continueButton"
-        class="hidden"
-        type="button"
-      >
-        Continue to Dashboard
-      </button>
+<div id="message" role="status" aria-live="polite"></div>
+</form>
 
-      <div id="message" role="status" aria-live="polite"></div>
-    </form>
+<div class="links">
+<a href="register.html">Create Account</a>
+<a href="#" id="forgotPassword">Forgot Password?</a>
+</div>
 
-    <div class="links">
-      <a href="register.html">Create Account</a>
-      <a href="#" id="forgotPassword">Forgot Password?</a>
-    </div>
+<p class="notice">WLWDATA — Digital Services Platform</p>
+</main>
 
-    <p class="notice">WLWDATA — Digital Services Platform</p>
-  </main>
+<script type="module">
+import {
+  auth,
+  loginUser,
+  authReady
+} from "./firebase.js";
 
-  <script type="module">
-    import {
-      loginUser,
-      auth
-    } from "./firebase.js";
+import {
+  sendPasswordResetEmail,
+  signInWithCustomToken
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-    import {
-      sendPasswordResetEmail,
-      signInWithCustomToken
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+const API_URL = "https://wlwdataapp-backend-api.onrender.com";
+const SESSION_KEY = "WLWDATA_LOGIN_VERIFIED";
+const EMAIL_KEY = "WLWDATA_SAVED_EMAIL";
 
-    const API_URL =
-      "https://wlwdataapp-backend-api.onrender.com";
+const form = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginButton = document.getElementById("loginButton");
+const fingerprintButton = document.getElementById("fingerprintButton");
+const registerPasskeyButton = document.getElementById("registerPasskeyButton");
+const continueButton = document.getElementById("continueButton");
+const message = document.getElementById("message");
 
-    const form = document.getElementById("loginForm");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("password");
+emailInput.value = localStorage.getItem(EMAIL_KEY) || "";
 
-    const loginButton = document.getElementById("loginButton");
-    const fingerprintButton =
-      document.getElementById("fingerprintButton");
+function showMessage(text, success = false) {
+  message.style.display = "block";
+  message.style.background = success ? "#e8f8ee" : "#fff0f0";
+  message.style.color = success ? "#176534" : "#a32323";
+  message.textContent = text;
+}
 
-    const registerPasskeyButton =
-      document.getElementById("registerPasskeyButton");
+function saveEmail(email) {
+  localStorage.setItem(EMAIL_KEY, email.trim().toLowerCase());
+}
 
-    const continueButton =
-      document.getElementById("continueButton");
+function markLoginVerified() {
+  sessionStorage.setItem(SESSION_KEY, "yes");
+}
 
-    const message = document.getElementById("message");
+function openDashboard() {
+  window.location.replace("index.html");
+}
 
-    function showMessage(text, success = false) {
-      message.style.display = "block";
-      message.style.background = success ? "#e8f8ee" : "#fff0f0";
-      message.style.color = success ? "#176534" : "#a32323";
-      message.textContent = text;
+function base64URLToBuffer(value) {
+  if (value instanceof ArrayBuffer) return value;
+  if (ArrayBuffer.isView(value)) {
+    return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+  }
+
+  const base64 = String(value).replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(base64.length + (4 - base64.length % 4) % 4, "=");
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes.buffer;
+}
+
+function convertUserId(userId) {
+  if (typeof userId === "string") return base64URLToBuffer(userId);
+
+  if (userId?.type === "Buffer" && Array.isArray(userId.data)) {
+    return new Uint8Array(userId.data).buffer;
+  }
+
+  if (Array.isArray(userId)) return new Uint8Array(userId).buffer;
+
+  if (Array.isArray(userId?.data)) {
+    return new Uint8Array(userId.data).buffer;
+  }
+
+  throw new Error("Invalid passkey user ID format.");
+}
+
+function bufferToBase64URL(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+}
+
+function prepareOptions(options, registration = false) {
+  options.challenge = base64URLToBuffer(options.challenge);
+
+  if (registration && options.user) {
+    options.user.id = convertUserId(options.user.id);
+  }
+
+  const listName = registration ? "excludeCredentials" : "allowCredentials";
+
+  if (options[listName]) {
+    options[listName] = options[listName].map(item => ({
+      ...item,
+      id: base64URLToBuffer(item.id)
+    }));
+  }
+
+  return options;
+}
+
+function credentialToJSON(credential) {
+  if (typeof credential.toJSON === "function") {
+    return credential.toJSON();
+  }
+
+  const response = credential.response;
+  const result = {
+    id: credential.id,
+    rawId: bufferToBase64URL(credential.rawId),
+    type: credential.type,
+    response: {
+      clientDataJSON: bufferToBase64URL(response.clientDataJSON)
     }
+  };
 
-    function friendlyError(error) {
-      const errors = {
-        "auth/invalid-credential":
-          "Incorrect email or password.",
-        "auth/user-not-found":
-          "No account was found with this email.",
-        "auth/wrong-password":
-          "Incorrect password.",
-        "auth/invalid-email":
-          "Enter a valid email address.",
-        "auth/too-many-requests":
-          "Too many attempts. Please wait and try again.",
-        "auth/network-request-failed":
-          "Network error. Check your internet."
-      };
+  if (response.attestationObject) {
+    result.response.attestationObject =
+      bufferToBase64URL(response.attestationObject);
+  }
 
-      return errors[error.code] ||
-        error.message ||
-        "Login failed.";
-    }
+  if (response.authenticatorData) {
+    result.response.authenticatorData =
+      bufferToBase64URL(response.authenticatorData);
+  }
 
-    // Convert base64url strings into binary buffers for WebAuthn.
-    function base64URLToBuffer(value) {
-      if (value instanceof ArrayBuffer) {
-        return value;
-      }
+  if (response.signature) {
+    result.response.signature =
+      bufferToBase64URL(response.signature);
+  }
 
-      if (ArrayBuffer.isView(value)) {
-        return value.buffer.slice(
-          value.byteOffset,
-          value.byteOffset + value.byteLength
-        );
-      }
+  if (response.userHandle) {
+    result.response.userHandle =
+      bufferToBase64URL(response.userHandle);
+  }
 
-      const base64 = String(value)
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
+  if (response.getTransports) {
+    result.response.transports = response.getTransports();
+  }
 
-      const padded = base64.padEnd(
-        base64.length + (4 - base64.length % 4) % 4,
-        "="
-      );
+  return result;
+}
 
-      const binary = atob(padded);
-      const bytes = new Uint8Array(binary.length);
+async function apiRequest(path, body, token = null) {
+  const headers = {"Content-Type": "application/json"};
 
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
+  if (token) headers.Authorization = "Bearer " + token;
 
-      return bytes.buffer;
-    }
+  const response = await fetch(API_URL + path, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body || {})
+  });
 
-    // Handle Firebase/Node Buffer JSON serialization for user.id.
-    function convertUserId(userId) {
-      if (typeof userId === "string") {
-        return base64URLToBuffer(userId);
-      }
+  const data = await response.json();
 
-      if (userId && userId.type === "Buffer" && userId.data) {
-        return new Uint8Array(userId.data).buffer;
-      }
+  if (!response.ok || data.success === false) {
+    throw new Error(data.message || "Request failed.");
+  }
 
-      if (userId && Array.isArray(userId.data)) {
-        return new Uint8Array(userId.data).buffer;
-      }
+  return data;
+}
 
-      if (Array.isArray(userId)) {
-        return new Uint8Array(userId).buffer;
-      }
+// PASSWORD LOGIN
+form.addEventListener("submit", async event => {
+  event.preventDefault();
 
-      return base64URLToBuffer(userId);
-    }
+  loginButton.disabled = true;
+  loginButton.textContent = "Logging in...";
 
-    function prepareRegistrationOptions(options) {
-      options.challenge =
-        base64URLToBuffer(options.challenge);
+  try {
+    await authReady;
 
-      options.user.id =
-        convertUserId(options.user.id);
+    const email = emailInput.value.trim().toLowerCase();
+    const user = await loginUser(email, passwordInput.value);
 
-      if (options.excludeCredentials) {
-        options.excludeCredentials =
-          options.excludeCredentials.map(item => ({
-            ...item,
-            id: base64URLToBuffer(item.id)
-          }));
-      }
+    saveEmail(email);
+    markLoginVerified();
 
-      return options;
-    }
+    showMessage("Login successful. You can enable fingerprint or continue.", true);
 
-    function prepareAuthenticationOptions(options) {
-      options.challenge =
-        base64URLToBuffer(options.challenge);
+    registerPasskeyButton.classList.remove("hidden");
+    continueButton.classList.remove("hidden");
 
-      if (options.allowCredentials) {
-        options.allowCredentials =
-          options.allowCredentials.map(item => ({
-            ...item,
-            id: base64URLToBuffer(item.id)
-          }));
-      }
+    passwordInput.value = "";
 
-      return options;
-    }
+  } catch (error) {
+    console.error("Login error:", error);
+    showMessage(error.message || "Login failed.");
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Login";
+  }
+});
 
-    function bufferToBase64URL(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let binary = "";
+// REGISTER FINGERPRINT AFTER PASSWORD LOGIN
+registerPasskeyButton.addEventListener("click", async () => {
+  if (!window.PublicKeyCredential || !navigator.credentials) {
+    showMessage("Fingerprint/passkey is not supported in this browser.");
+    return;
+  }
 
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
+  registerPasskeyButton.disabled = true;
+  registerPasskeyButton.textContent = "Registering...";
 
-      return btoa(binary)
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=/g, "");
-    }
+  try {
+    await authReady;
 
-    function credentialToJSON(credential) {
-      if (typeof credential.toJSON === "function") {
-        return credential.toJSON();
-      }
+    const user = auth.currentUser;
+    if (!user) throw new Error("Login with password first.");
 
-      const response = credential.response;
+    const token = await user.getIdToken();
 
-      const result = {
-        id: credential.id,
-        rawId: bufferToBase64URL(credential.rawId),
-        type: credential.type,
-        response: {
-          clientDataJSON:
-            bufferToBase64URL(response.clientDataJSON)
-        }
-      };
+    const result = await apiRequest(
+      "/api/passkey/register/options",
+      {},
+      token
+    );
 
-      if (response.attestationObject) {
-        result.response.attestationObject =
-          bufferToBase64URL(response.attestationObject);
-      }
+    const options = prepareOptions(result.options, true);
 
-      if (response.authenticatorData) {
-        result.response.authenticatorData =
-          bufferToBase64URL(response.authenticatorData);
-      }
-
-      if (response.signature) {
-        result.response.signature =
-          bufferToBase64URL(response.signature);
-      }
-
-      if (response.userHandle) {
-        result.response.userHandle =
-          bufferToBase64URL(response.userHandle);
-      }
-
-      if (response.getTransports) {
-        result.response.transports =
-          response.getTransports();
-      }
-
-      return result;
-    }
-
-    async function apiRequest(path, body, token = null) {
-      const headers = {
-        "Content-Type": "application/json"
-      };
-
-      if (token) {
-        headers.Authorization = "Bearer " + token;
-      }
-
-      const response = await fetch(API_URL + path, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body || {})
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || data.success === false) {
-        throw new Error(
-          data.message || "Request failed."
-        );
-      }
-
-      return data;
-    }
-
-    // ---------------- NORMAL LOGIN ----------------
-
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-
-      loginButton.disabled = true;
-      loginButton.textContent = "Logging in...";
-      message.style.display = "none";
-
-      registerPasskeyButton.classList.add("hidden");
-      continueButton.classList.add("hidden");
-
-      try {
-        await loginUser(
-          emailInput.value.trim(),
-          passwordInput.value
-        );
-
-        showMessage(
-          "Login successful. Enable fingerprint login or continue to your dashboard.",
-          true
-        );
-
-        registerPasskeyButton.classList.remove("hidden");
-        continueButton.classList.remove("hidden");
-
-      } catch (error) {
-        console.error("Login error:", error);
-        showMessage(friendlyError(error));
-
-      } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "Login";
-      }
+    const credential = await navigator.credentials.create({
+      publicKey: options
     });
 
-    // ---------------- REGISTER FINGERPRINT ----------------
+    if (!credential) throw new Error("Registration cancelled.");
 
-    registerPasskeyButton.addEventListener("click", async () => {
-      if (!window.PublicKeyCredential ||
-          !navigator.credentials) {
-        showMessage(
-          "Your browser does not support fingerprint login."
-        );
-        return;
-      }
+    const verification = await apiRequest(
+      "/api/passkey/register/verify",
+      {response: credentialToJSON(credential)},
+      token
+    );
 
-      registerPasskeyButton.disabled = true;
-      registerPasskeyButton.textContent =
-        "Registering fingerprint...";
+    showMessage(verification.message || "Fingerprint enabled successfully.", true);
 
-      try {
-        const currentUser = auth.currentUser;
+  } catch (error) {
+    console.error("Passkey registration error:", error);
+    showMessage(error.message || "Could not enable fingerprint.");
+  } finally {
+    registerPasskeyButton.disabled = false;
+    registerPasskeyButton.textContent = "🫆 Enable Fingerprint Login";
+  }
+});
 
-        if (!currentUser) {
-          throw new Error(
-            "Please login with email and password first."
-          );
-        }
+// FINGERPRINT LOGIN
+fingerprintButton.addEventListener("click", async () => {
+  const email = emailInput.value.trim().toLowerCase();
 
-        const token = await currentUser.getIdToken();
+  if (!email) {
+    showMessage("Enter your email address first.");
+    return;
+  }
 
-        const result = await apiRequest(
-          "/api/passkey/register/options",
-          {},
-          token
-        );
+  if (!window.PublicKeyCredential || !navigator.credentials) {
+    showMessage("Fingerprint login is not supported in this browser.");
+    return;
+  }
 
-        const publicKeyOptions =
-          prepareRegistrationOptions(result.options);
+  fingerprintButton.disabled = true;
+  fingerprintButton.textContent = "Checking fingerprint...";
 
-        const credential =
-          await navigator.credentials.create({
-            publicKey: publicKeyOptions
-          });
+  try {
+    const result = await apiRequest(
+      "/api/passkey/login/options",
+      {email}
+    );
 
-        if (!credential) {
-          throw new Error(
-            "Fingerprint registration was cancelled."
-          );
-        }
+    const options = prepareOptions(result.options, false);
 
-        const verification = await apiRequest(
-          "/api/passkey/register/verify",
-          {
-            response: credentialToJSON(credential)
-          },
-          token
-        );
-
-        showMessage(
-          verification.message ||
-          "Fingerprint registration successful.",
-          true
-        );
-
-      } catch (error) {
-        console.error("Fingerprint registration error:", error);
-        showMessage(
-          error.message || "Fingerprint registration failed."
-        );
-
-      } finally {
-        registerPasskeyButton.disabled = false;
-        registerPasskeyButton.textContent =
-          "🫆 Enable Fingerprint Login";
-      }
+    const credential = await navigator.credentials.get({
+      publicKey: options
     });
 
-    // ---------------- FINGERPRINT LOGIN ----------------
+    if (!credential) throw new Error("Fingerprint login cancelled.");
 
-    fingerprintButton.addEventListener("click", async () => {
-      if (!window.PublicKeyCredential ||
-          !navigator.credentials) {
-        showMessage(
-          "Your browser does not support fingerprint login."
-        );
-        return;
-      }
+    const verification = await apiRequest(
+      "/api/passkey/login/verify",
+      {response: credentialToJSON(credential)}
+    );
 
-      const email =
-        emailInput.value.trim().toLowerCase();
+    if (!verification.token) {
+      throw new Error("Firebase login token was not received.");
+    }
 
-      if (!email) {
-        showMessage(
-          "Enter your email address before using fingerprint login."
-        );
-        return;
-      }
+    await authReady;
+    await signInWithCustomToken(auth, verification.token);
 
-      fingerprintButton.disabled = true;
-      fingerprintButton.textContent =
-        "Checking fingerprint...";
+    saveEmail(email);
+    markLoginVerified();
 
-      try {
-        const result = await apiRequest(
-          "/api/passkey/login/options",
-          { email }
-        );
+    showMessage("Fingerprint login successful.", true);
+    openDashboard();
 
-        const publicKeyOptions =
-          prepareAuthenticationOptions(result.options);
+  } catch (error) {
+    console.error("Fingerprint login error:", error);
+    showMessage(error.message || "Fingerprint login failed.");
+  } finally {
+    fingerprintButton.disabled = false;
+    fingerprintButton.textContent = "🔐 Login with Fingerprint";
+  }
+});
 
-        const credential =
-          await navigator.credentials.get({
-            publicKey: publicKeyOptions
-          });
+// CONTINUE AFTER PASSWORD LOGIN
+continueButton.addEventListener("click", () => {
+  if (auth.currentUser && sessionStorage.getItem(SESSION_KEY) === "yes") {
+    openDashboard();
+  } else {
+    showMessage("Please login again.");
+  }
+});
 
-        if (!credential) {
-          throw new Error(
-            "Fingerprint login was cancelled."
-          );
-        }
+// FORGOT PASSWORD
+document.getElementById("forgotPassword").addEventListener("click", async event => {
+  event.preventDefault();
 
-        const verification = await apiRequest(
-          "/api/passkey/login/verify",
-          {
-            response: credentialToJSON(credential)
-          }
-        );
+  const email = emailInput.value.trim().toLowerCase();
 
-        if (!verification.token) {
-          throw new Error(
-            "Firebase login token was not received."
-          );
-        }
+  if (!email) {
+    showMessage("Enter your email address first.");
+    return;
+  }
 
-        await signInWithCustomToken(
-          auth,
-          verification.token
-        );
-
-        showMessage(
-          "Fingerprint login successful. Opening dashboard...",
-          true
-        );
-
-        window.location.href = "index.html";
-
-      } catch (error) {
-        console.error("Fingerprint login error:", error);
-        showMessage(
-          error.message || "Fingerprint login failed."
-        );
-
-      } finally {
-        fingerprintButton.disabled = false;
-        fingerprintButton.textContent =
-          "🔐 Login with Fingerprint";
-      }
-    });
-
-    // ---------------- CONTINUE ----------------
-
-    continueButton.addEventListener("click", () => {
-      window.location.href = "index.html";
-    });
-
-    // ---------------- FORGOT PASSWORD ----------------
-
-    document.getElementById("forgotPassword")
-      .addEventListener("click", async event => {
-        event.preventDefault();
-
-        const email = emailInput.value.trim();
-
-        if (!email) {
-          showMessage(
-            "Enter your email address first, then tap Forgot Password."
-          );
-          return;
-        }
-
-        try {
-          await sendPasswordResetEmail(auth, email);
-
-          showMessage(
-            "If the account exists, a password reset email has been sent.",
-            true
-          );
-
-        } catch (error) {
-          console.error("Password reset error:", error);
-          showMessage(friendlyError(error));
-        }
-      });
-  </script>
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage("If the account exists, a password reset email has been sent.", true);
+  } catch (error) {
+    showMessage(error.message || "Password reset failed.");
+  }
+});
+</script>
 </body>
-</html>
+  </html>
+  
