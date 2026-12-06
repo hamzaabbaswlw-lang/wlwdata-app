@@ -5,7 +5,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  setPersistence,
+  browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
@@ -16,7 +18,6 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// WLWDATA LIVE Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyD_QTscvAirVHCrGGnZnWudYt-ud0CA9-w",
   authDomain: "wlwdata-live.firebaseapp.com",
@@ -31,8 +32,15 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Register a new customer
+// Use session persistence
+const authReady = setPersistence(
+  auth,
+  browserSessionPersistence
+);
+
 async function registerUser(fullName, email, password, phone) {
+  await authReady;
+
   const cleanName = fullName.trim();
   const cleanEmail = email.trim().toLowerCase();
   const cleanPhone = (phone || "").trim();
@@ -76,8 +84,9 @@ async function registerUser(fullName, email, password, phone) {
   }
 }
 
-// Login an existing customer
 async function loginUser(email, password) {
+  await authReady;
+
   const credential = await signInWithEmailAndPassword(
     auth,
     email.trim().toLowerCase(),
@@ -87,14 +96,13 @@ async function loginUser(email, password) {
   return credential.user;
 }
 
-// Get customer profile
 async function getUserProfile(uid) {
   const snapshot = await getDoc(doc(db, "Users", uid));
   return snapshot.exists() ? snapshot.data() : null;
 }
 
-// Logout
 async function logoutUser() {
+  await authReady;
   await signOut(auth);
 }
 
@@ -102,6 +110,7 @@ export {
   app,
   auth,
   db,
+  authReady,
   registerUser,
   loginUser,
   getUserProfile,
