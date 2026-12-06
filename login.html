@@ -1,9 +1,12 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#5420b8">
-  <title>Login | WLWDATA</title>  <style>
+  <title>Login | WLWDATA</title>
+
+  <style>
     * {
       box-sizing: border-box;
       margin: 0;
@@ -82,7 +85,7 @@
     button {
       width: 100%;
       padding: 15px;
-      margin-top: 23px;
+      margin-top: 15px;
       border: none;
       border-radius: 10px;
       background: #5420b8;
@@ -95,6 +98,12 @@
     button:disabled {
       opacity: 0.65;
       cursor: wait;
+    }
+
+    .secondary {
+      background: #eee7fb;
+      color: #5420b8;
+      border: 1px solid #d8c9f5;
     }
 
     #message {
@@ -128,51 +137,109 @@
       color: #827b90;
       text-align: center;
     }
-  </style></head><body>
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
   <main class="card">
-    <div class="logo">WLW</div><h1>Welcome Back</h1>
-<p class="subtitle">Login to your WLWDATA account.</p>
+    <div class="logo">WLW</div>
 
-<form id="loginForm">
-  <label for="email">Email Address</label>
-  <input
-    id="email"
-    type="email"
-    autocomplete="email"
-    placeholder="Enter your email"
-    required
-  >
+    <h1>Welcome Back</h1>
 
-  <label for="password">Password</label>
-  <input
-    id="password"
-    type="password"
-    autocomplete="current-password"
-    placeholder="Enter your password"
-    required
-  >
+    <p class="subtitle">
+      Login to your WLWDATA account.
+    </p>
 
-  <button id="loginButton" type="submit">Login</button>
+    <form id="loginForm">
+      <label for="email">Email Address</label>
 
-  <div id="message" role="status" aria-live="polite"></div>
-</form>
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        placeholder="Enter your email"
+        required
+      >
 
-<div class="links">
-  <a href="register.html">Create Account</a>
-  <a href="#" id="forgotPassword">Forgot Password?</a>
-</div>
+      <label for="password">Password</label>
 
-<p class="notice">WLWDATA — Digital Services Platform</p>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Enter your password"
+        required
+      >
 
-  </main>  <script type="module">
-    import { loginUser } from "./firebase.js";
+      <button id="loginButton" type="submit">
+        Login
+      </button>
+
+      <button
+        id="fingerprintButton"
+        class="secondary"
+        type="button"
+      >
+        🔐 Login with Fingerprint
+      </button>
+
+      <button
+        id="registerPasskeyButton"
+        class="secondary hidden"
+        type="button"
+      >
+        🫆 Enable Fingerprint Login
+      </button>
+
+      <button
+        id="continueButton"
+        type="button"
+        class="hidden"
+      >
+        Continue to Dashboard
+      </button>
+
+      <div id="message" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="links">
+      <a href="register.html">Create Account</a>
+      <a href="#" id="forgotPassword">Forgot Password?</a>
+    </div>
+
+    <p class="notice">
+      WLWDATA — Digital Services Platform
+    </p>
+  </main>
+
+  <script type="module">
     import {
-      sendPasswordResetEmail
+      loginUser,
+      auth
+    } from "./firebase.js";
+
+    import {
+      sendPasswordResetEmail,
+      signInWithCustomToken
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-    import { auth } from "./firebase.js";
+
+    const API_URL =
+      "https://wlwdataapp-backend-api.onrender.com";
 
     const form = document.getElementById("loginForm");
-    const button = document.getElementById("loginButton");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    const loginButton = document.getElementById("loginButton");
+    const fingerprintButton = document.getElementById("fingerprintButton");
+    const registerPasskeyButton =
+      document.getElementById("registerPasskeyButton");
+    const continueButton = document.getElementById("continueButton");
+
     const message = document.getElementById("message");
 
     function showMessage(text, success = false) {
@@ -184,62 +251,339 @@
 
     function friendlyError(error) {
       const errors = {
-        "auth/invalid-credential": "Incorrect email or password.",
-        "auth/user-not-found": "No account was found with this email.",
-        "auth/wrong-password": "Incorrect password.",
-        "auth/invalid-email": "Enter a valid email address.",
-        "auth/too-many-requests": "Too many attempts. Please wait and try again.",
-        "auth/network-request-failed": "Network error. Check your internet."
+        "auth/invalid-credential":
+          "Incorrect email or password.",
+
+        "auth/user-not-found":
+          "No account was found with this email.",
+
+        "auth/wrong-password":
+          "Incorrect password.",
+
+        "auth/invalid-email":
+          "Enter a valid email address.",
+
+        "auth/too-many-requests":
+          "Too many attempts. Please wait and try again.",
+
+        "auth/network-request-failed":
+          "Network error. Check your internet."
       };
 
-      return errors[error.code] || error.message || "Login failed.";
+      return errors[error.code] ||
+        error.message ||
+        "Login failed.";
     }
+
+    async function apiRequest(path, body, token = null) {
+      const headers = {
+        "Content-Type": "application/json"
+      };
+
+      if (token) {
+        headers.Authorization = "Bearer " + token;
+      }
+
+      const response = await fetch(API_URL + path, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body || {})
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.success === false) {
+        throw new Error(
+          data.message || "Request failed."
+        );
+      }
+
+      return data;
+    }
+
+    function credentialToJSON(credential) {
+      if (typeof credential.toJSON === "function") {
+        return credential.toJSON();
+      }
+
+      function base64url(buffer) {
+        const bytes = new Uint8Array(buffer);
+
+        let binary = "";
+
+        bytes.forEach(byte => {
+          binary += String.fromCharCode(byte);
+        });
+
+        return btoa(binary)
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=/g, "");
+      }
+
+      const result = {
+        id: credential.id,
+        rawId: base64url(credential.rawId),
+        type: credential.type,
+        response: {}
+      };
+
+      if (credential.response.clientDataJSON) {
+        result.response.clientDataJSON =
+          base64url(credential.response.clientDataJSON);
+      }
+
+      if (credential.response.attestationObject) {
+        result.response.attestationObject =
+          base64url(credential.response.attestationObject);
+      }
+
+      if (credential.response.authenticatorData) {
+        result.response.authenticatorData =
+          base64url(credential.response.authenticatorData);
+      }
+
+      if (credential.response.signature) {
+        result.response.signature =
+          base64url(credential.response.signature);
+      }
+
+      if (credential.response.userHandle) {
+        result.response.userHandle =
+          base64url(credential.response.userHandle);
+      }
+
+      if (credential.response.getTransports) {
+        result.response.transports =
+          credential.response.getTransports();
+      }
+
+      return result;
+    }
+
+    // ---------------- NORMAL FIREBASE LOGIN ----------------
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
-      button.disabled = true;
-      button.textContent = "Logging in...";
+      loginButton.disabled = true;
+      loginButton.textContent = "Logging in...";
+
       message.style.display = "none";
+
+      registerPasskeyButton.classList.add("hidden");
+      continueButton.classList.add("hidden");
 
       try {
         await loginUser(
-          document.getElementById("email").value,
-          document.getElementById("password").value
+          emailInput.value.trim(),
+          passwordInput.value
         );
 
-        showMessage("Login successful. Opening your dashboard...", true);
+        showMessage(
+          "Login successful. You can now enable fingerprint login or continue.",
+          true
+        );
 
-        setTimeout(() => {
-          window.location.href = "index.html";
-        }, 800);
+        registerPasskeyButton.classList.remove("hidden");
+        continueButton.classList.remove("hidden");
 
       } catch (error) {
         console.error("Login error:", error);
         showMessage(friendlyError(error));
+
       } finally {
-        button.disabled = false;
-        button.textContent = "Login";
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
       }
     });
 
-    document.getElementById("forgotPassword").addEventListener("click", async (event) => {
-      event.preventDefault();
+    // ---------------- REGISTER FINGERPRINT ----------------
 
-      const email = document.getElementById("email").value.trim();
-
-      if (!email) {
-        showMessage("Enter your email address first, then tap Forgot Password.");
+    registerPasskeyButton.addEventListener("click", async () => {
+      if (!window.PublicKeyCredential ||
+          !navigator.credentials) {
+        showMessage(
+          "Your browser does not support fingerprint login."
+        );
         return;
       }
 
+      registerPasskeyButton.disabled = true;
+      registerPasskeyButton.textContent =
+        "Registering fingerprint...";
+
       try {
-        await sendPasswordResetEmail(auth, email);
-        showMessage("If the account exists, a password reset email has been sent.", true);
+        const currentUser = auth.currentUser;
+
+        if (!currentUser) {
+          throw new Error(
+            "Please login with your email and password first."
+          );
+        }
+
+        const token = await currentUser.getIdToken();
+
+        const result = await apiRequest(
+          "/api/passkey/register/options",
+          {},
+          token
+        );
+
+        const credential = await navigator.credentials.create({
+          publicKey: result.options
+        });
+
+        if (!credential) {
+          throw new Error(
+            "Fingerprint registration was cancelled."
+          );
+        }
+
+        const verification = await apiRequest(
+          "/api/passkey/register/verify",
+          {
+            response: credentialToJSON(credential)
+          },
+          token
+        );
+
+        showMessage(
+          verification.message ||
+          "Fingerprint login registered successfully.",
+          true
+        );
+
       } catch (error) {
-        console.error("Password reset error:", error);
-        showMessage(friendlyError(error));
+        console.error("Fingerprint registration error:", error);
+
+        showMessage(
+          error.message || "Fingerprint registration failed."
+        );
+
+      } finally {
+        registerPasskeyButton.disabled = false;
+
+        registerPasskeyButton.textContent =
+          "🫆 Enable Fingerprint Login";
       }
     });
-  </script></body>
-</html>
+
+    // ---------------- LOGIN WITH FINGERPRINT ----------------
+
+    fingerprintButton.addEventListener("click", async () => {
+      if (!window.PublicKeyCredential ||
+          !navigator.credentials) {
+        showMessage(
+          "Your browser does not support fingerprint login."
+        );
+        return;
+      }
+
+      const email = emailInput.value.trim().toLowerCase();
+
+      if (!email) {
+        showMessage(
+          "Enter your email address before using fingerprint login."
+        );
+        return;
+      }
+
+      fingerprintButton.disabled = true;
+      fingerprintButton.textContent =
+        "Checking fingerprint...";
+
+      try {
+        const result = await apiRequest(
+          "/api/passkey/login/options",
+          { email }
+        );
+
+        const credential = await navigator.credentials.get({
+          publicKey: result.options
+        });
+
+        if (!credential) {
+          throw new Error(
+            "Fingerprint login was cancelled."
+          );
+        }
+
+        const verification = await apiRequest(
+          "/api/passkey/login/verify",
+          {
+            response: credentialToJSON(credential)
+          }
+        );
+
+        if (!verification.token) {
+          throw new Error(
+            "Firebase login token was not received."
+          );
+        }
+
+        await signInWithCustomToken(
+          auth,
+          verification.token
+        );
+
+        showMessage(
+          "Fingerprint login successful. Opening dashboard...",
+          true
+        );
+
+        window.location.href = "index.html";
+
+      } catch (error) {
+        console.error("Fingerprint login error:", error);
+
+        showMessage(
+          error.message || "Fingerprint login failed."
+        );
+
+      } finally {
+        fingerprintButton.disabled = false;
+
+        fingerprintButton.textContent =
+          "🔐 Login with Fingerprint";
+      }
+    });
+
+    // ---------------- CONTINUE TO DASHBOARD ----------------
+
+    continueButton.addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    // ---------------- FORGOT PASSWORD ----------------
+
+    document.getElementById("forgotPassword")
+      .addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        const email = emailInput.value.trim();
+
+        if (!email) {
+          showMessage(
+            "Enter your email address first, then tap Forgot Password."
+          );
+          return;
+        }
+
+        try {
+          await sendPasswordResetEmail(auth, email);
+
+          showMessage(
+            "If the account exists, a password reset email has been sent.",
+            true
+          );
+
+        } catch (error) {
+          console.error("Password reset error:", error);
+
+          showMessage(friendlyError(error));
+        }
+      });
+  </script>
+</body>
+        </html>
