@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5420b8">
+
+<title>WLWDATA Agent Dashboard</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#f5f2fc;
+  color:#241443;
+}
+
+.header{
+  background:#5420b8;
+  color:white;
+  padding:22px 18px;
+  border-radius:0 0 22px 22px;
+}
+
+.header h2{
+  font-size:21px;
+}
+
+.header p{
+  font-size:13px;
+  margin-top:7px;
+  opacity:.9;
+}
+
+.container{
+  padding:16px;
+  max-width:600px;
+  margin:auto;
+}
+
+.card{
+  background:white;
+  border-radius:15px;
+  padding:17px;
+  margin-bottom:14px;
+  box-shadow:0 3px 12px rgba(40,20,80,.06);
+}
+
+.card h3{
+  font-size:14px;
+  color:#777;
+  margin-bottom:10px;
+}
+
+.amount{
+  font-size:25px;
+  font-weight:bold;
+  color:#5420b8;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.referral{
+  background:#eee6ff;
+  padding:15px;
+  border-radius:13px;
+  margin-bottom:15px;
+}
+
+.referral h3{
+  font-size:14px;
+  margin-bottom:8px;
+}
+
+.referral p{
+  font-size:20px;
+  font-weight:bold;
+  color:#5420b8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>WLWDATA Agent</h2>
+  <p>Welcome to your Agent Dashboard</p>
+</div>
+
+<div class="container">
+
+<div class="referral">
+  <h3>Your Referral Code</h3>
+  <p id="referralCode">Loading...</p>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h3>Total Referrals</h3>
+    <div class="amount" id="totalReferrals">0</div>
+  </div>
+
+  <div class="card">
+    <h3>Total Commission</h3>
+    <div class="amount" id="totalCommission">₦0.00</div>
+  </div>
+
+  <div class="card">
+    <h3>Available Balance</h3>
+    <div class="amount" id="availableBalance">₦0.00</div>
+  </div>
+
+  <div class="card">
+    <h3>Total Withdrawn</h3>
+    <div class="amount" id="totalWithdrawn">₦0.00</div>
+  </div>
+
+</div><div class="card">
+  <h3>Withdrawal</h3>  <input type="text" id="bankName" placeholder="Bank Name">  <input type="text" id="accountNumber" placeholder="Account Number">  <input type="text" id="accountName" placeholder="Account Name">  <input type="number" id="withdrawAmount" placeholder="Amount (₦)">  <button onclick="requestWithdrawal()">
+    Request Withdrawal
+  </button>  <p id="withdrawMessage"></p>
+</div><div class="card">
+  <h3>Referral Link</h3>  <input type="text" id="referralLink" readonly>  <button onclick="copyReferralLink()">
+    Copy Referral Link
+  </button>
+</div><div class="card">
+  <h3>Recent Commission</h3>  <div id="commissionHistory">
+    <p>No commission history yet.</p>
+  </div>
+</div><div class="card">
+  <h3>Withdrawal History</h3>  <div id="withdrawalHistory">
+    <p>No withdrawal history yet.</p>
+  </div>
+</div>
+</div><script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "wlwdata-live.firebaseapp.com",
+  projectId: "wlwdata-live",
+  storageBucket: "wlwdata-live.firebasestorage.app",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let currentUser = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    document.getElementById("referralCode").textContent =
+      "Please login first";
+    return;
+  }
+
+  currentUser = user;
+
+  document.getElementById("referralCode").textContent =
+    "Agent account loading...";
+
+  document.getElementById("referralLink").value =
+    window.location.origin + "/register.html?ref=" + user.uid;
+});
+
+window.copyReferralLink = async function () {
+  const link = document.getElementById("referralLink");
+
+  try {
+    await navigator.clipboard.writeText(link.value);
+    alert("Referral link copied!");
+  } catch {
+    link.select();
+    document.execCommand("copy");
+    alert("Referral link copied!");
+  }
+};
+
+window.requestWithdrawal = async function () {
+  document.getElementById("withdrawMessage").textContent =
+    "Backend connection is not ready yet.";
+};
+
+</script></body>
+</html>
