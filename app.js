@@ -23,6 +23,7 @@ const dashboardContent = document.getElementById("dashboardContent");
 
 function showError(message) {
   if (!pageMessage) return;
+
   pageMessage.textContent = message;
   pageMessage.style.display = "block";
 }
@@ -37,8 +38,13 @@ function formatNaira(amount) {
 }
 
 function showDashboard() {
-  if (lockMessage) lockMessage.style.display = "none";
-  if (dashboardContent) dashboardContent.style.display = "block";
+  if (lockMessage) {
+    lockMessage.style.display = "none";
+  }
+
+  if (dashboardContent) {
+    dashboardContent.style.display = "block";
+  }
 }
 
 function lockDashboard() {
@@ -47,17 +53,25 @@ function lockDashboard() {
 }
 
 async function loadDashboard(user) {
+
   if (customerName) {
     customerName.textContent =
       user.email || user.displayName || "Customer";
   }
 
-  if (walletBalance) walletBalance.textContent = "Loading...";
+  if (walletBalance) {
+    walletBalance.textContent = "Loading...";
+  }
 
   try {
-    const snapshot = await getDoc(doc(db, "Users", user.uid));
 
-    const profile = snapshot.exists() ? snapshot.data() : {};
+    const snapshot = await getDoc(
+      doc(db, "Users", user.uid)
+    );
+
+    const profile = snapshot.exists()
+      ? snapshot.data()
+      : {};
 
     if (customerName) {
       customerName.textContent =
@@ -69,62 +83,128 @@ async function loadDashboard(user) {
         "Customer";
     }
 
-    const balanceKobo = Number(profile.walletBalanceKobo ?? 0);
+    const balanceKobo = Number(
+      profile.walletBalanceKobo ?? 0
+    );
 
-    if (Number.isFinite(balanceKobo) && balanceKobo >= 0) {
+    if (
+      Number.isFinite(balanceKobo) &&
+      balanceKobo >= 0
+    ) {
+
       if (walletBalance) {
-        walletBalance.textContent = formatNaira(balanceKobo / 100);
+        walletBalance.textContent =
+          formatNaira(balanceKobo / 100);
       }
+
     } else {
-      if (walletBalance) walletBalance.textContent = "Unavailable";
-      showError("Wallet balance information is invalid.");
+
+      if (walletBalance) {
+        walletBalance.textContent = "Unavailable";
+      }
+
+      showError(
+        "Wallet balance information is invalid."
+      );
     }
+
   } catch (error) {
+
     console.error("Dashboard error:", error);
-    if (walletBalance) walletBalance.textContent = "Unavailable";
-    showError("Could not load your account. Please try again.");
+
+    if (walletBalance) {
+      walletBalance.textContent = "Unavailable";
+    }
+
+    showError(
+      "Could not load your account. Please check your network and retry."
+    );
   }
 }
 
 async function startDashboard() {
+
   try {
+
     await authReady;
 
     onAuthStateChanged(auth, async user => {
+
       if (!user) {
         lockDashboard();
         return;
       }
 
-      if (sessionStorage.getItem(SESSION_KEY) !== "yes") {
+      if (
+        sessionStorage.getItem(SESSION_KEY) !== "yes"
+      ) {
         lockDashboard();
         return;
       }
 
       showDashboard();
+
       await loadDashboard(user);
+
     });
+
   } catch (error) {
+
     console.error("Dashboard startup error:", error);
-    showError("Dashboard could not start. Please refresh.");
+
+    if (lockMessage) {
+      lockMessage.innerHTML = `
+        <div style="font-size:40px">📡</div>
+
+        <h3 style="margin:12px 0">
+          Connection problem
+        </h3>
+
+        <p style="font-weight:normal">
+          WLWDATA could not verify your login.
+          Please check your network.
+        </p>
+
+        <button
+          class="retry-btn"
+          onclick="location.reload()"
+        >
+          Retry
+        </button>
+      `;
+    }
   }
 }
 
 if (logoutButton) {
-  logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
 
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-      await logoutUser();
-      window.location.replace("login.html");
-    } catch (error) {
-      console.error("Logout error:", error);
-      showError("Logout failed. Please try again.");
-      logoutButton.disabled = false;
+  logoutButton.addEventListener(
+    "click",
+    async () => {
+
+      logoutButton.disabled = true;
+
+      try {
+
+        sessionStorage.removeItem(SESSION_KEY);
+
+        await logoutUser();
+
+        window.location.replace("login.html");
+
+      } catch (error) {
+
+        console.error("Logout error:", error);
+
+        showError(
+          "Logout failed. Please try again."
+        );
+
+        logoutButton.disabled = false;
+      }
     }
-  });
+  );
 }
 
 startDashboard();
-                                             
+  
