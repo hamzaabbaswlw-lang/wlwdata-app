@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,14 +39,46 @@ main{width:100%;max-width:650px;margin:auto;padding:0 16px}
 .bottom-nav span{display:block;font-size:20px;margin-bottom:4px}
 #pageMessage{padding:12px;border-radius:10px;background:#fff0f0;color:#9b2020;margin-top:18px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;display:none}
 #dashboardContent{display:none}
-#lockMessage{max-width:650px;margin:30px auto;padding:20px;text-align:center;color:#5420b8;font-weight:bold}
-@media(max-width:360px){.balance{font-size:23px}.add-money{padding:10px 9px}.services{gap:8px}.brand{font-size:20px}}
+#lockMessage{
+max-width:650px;
+margin:30px 16px;
+padding:25px 20px;
+text-align:center;
+color:#5420b8;
+font-weight:bold;
+background:white;
+border-radius:16px;
+box-shadow:0 4px 15px rgba(47,22,92,.08);
+line-height:1.8;
+}
+.retry-btn{
+margin-top:18px;
+padding:12px 25px;
+background:#5420b8;
+color:white;
+border:0;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
+@media(max-width:360px){
+.balance{font-size:23px}
+.add-money{padding:10px 9px}
+.services{gap:8px}
+.brand{font-size:20px}
+}
 </style>
 </head>
 
 <body>
 
-<div id="lockMessage">🔐 Checking your WLWDATA login...</div>
+<div id="lockMessage">
+<div style="font-size:35px">🔐</div>
+<p style="margin-top:10px">Checking your WLWDATA login...</p>
+<p style="font-size:12px;font-weight:normal;margin-top:8px">
+Please wait while your account loads.
+</p>
+</div>
 
 <div id="dashboardContent">
 
@@ -116,6 +149,33 @@ Your wallet balance is securely loaded from your account.
 <script type="module" src="./app.js"></script>
 
 <script>
+/* Weak network loading protection */
+const loadingTimeout = setTimeout(() => {
+
+  const lock = document.getElementById("lockMessage");
+  const dashboard = document.getElementById("dashboardContent");
+
+  if (lock && dashboard && dashboard.style.display !== "block") {
+
+    lock.innerHTML = `
+      <div style="font-size:40px">📡</div>
+
+      <h3 style="margin:12px 0">Network is weak</h3>
+
+      <p style="font-weight:normal">
+        WLWDATA is taking longer to load.
+        Please check your internet connection.
+      </p>
+
+      <button class="retry-btn" onclick="location.reload()">
+        Retry
+      </button>
+    `;
+  }
+
+}, 15000);
+
+/* Service Worker */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js")
@@ -130,4 +190,5 @@ if ("serviceWorker" in navigator) {
 </script>
 
 </body>
-</html>
+  </html>
+  
