@@ -3,335 +3,211 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WLWDATA - Transfer</title>
-
+<meta name="theme-color" content="#5420b8">
+<title>Transfer Money | WLWDATA</title>
 <style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    font-family:Arial,sans-serif;
-}
-
-body{
-    background:#f5f3ff;
-    color:#222;
-}
-
-.header{
-    background:linear-gradient(135deg,#6a00ff,#9b4dff);
-    color:white;
-    padding:20px;
-    border-radius:0 0 25px 25px;
-}
-
-.header-top{
-    display:flex;
-    align-items:center;
-    gap:15px;
-}
-
-.back{
-    font-size:28px;
-    cursor:pointer;
-}
-
-.header h2{
-    font-size:21px;
-}
-
-.container{
-    padding:20px;
-}
-
-.card{
-    background:white;
-    padding:20px;
-    border-radius:18px;
-    box-shadow:0 5px 20px rgba(0,0,0,.08);
-    margin-bottom:20px;
-}
-
-.balance{
-    background:linear-gradient(135deg,#6a00ff,#9b4dff);
-    color:white;
-    padding:20px;
-    border-radius:16px;
-    margin-bottom:20px;
-}
-
-.balance small{
-    opacity:.85;
-}
-
-.balance h1{
-    margin-top:8px;
-    font-size:28px;
-}
-
-label{
-    display:block;
-    margin-bottom:8px;
-    font-weight:bold;
-}
-
-input,
-select{
-    width:100%;
-    padding:15px;
-    border:1px solid #ddd;
-    border-radius:12px;
-    margin-bottom:18px;
-    font-size:16px;
-    outline:none;
-}
-
-input:focus,
-select:focus{
-    border-color:#7b2cff;
-}
-
-.amounts{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:10px;
-    margin-bottom:20px;
-}
-
-.amounts button{
-    padding:13px 5px;
-    border:2px solid #eee;
-    background:#f0e7ff;
-    color:#6a00ff;
-    border-radius:12px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-.main-btn{
-    width:100%;
-    padding:16px;
-    border:none;
-    border-radius:13px;
-    background:linear-gradient(135deg,#6a00ff,#9b4dff);
-    color:white;
-    font-size:17px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-.main-btn:active{
-    transform:scale(.98);
-}
-
-.message{
-    margin-top:15px;
-    padding:12px;
-    border-radius:10px;
-    text-align:center;
-    display:none;
-}
-
-.note{
-    font-size:13px;
-    color:#777;
-    line-height:1.5;
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f2fc;color:#25163e;padding:18px 14px 35px}
+.wrap{max-width:520px;margin:auto}
+.top{display:flex;align-items:center;gap:12px;margin:8px 0 22px}
+.back{width:40px;height:40px;display:grid;place-items:center;background:white;color:#5420b8;border-radius:12px;text-decoration:none;font-size:22px}
+.brand{font-size:21px;font-weight:800;color:#5420b8}
+.brand span{color:#25163e}
+.card{background:white;border-radius:20px;padding:22px;box-shadow:0 7px 24px rgba(47,22,92,.08)}
+.heading{font-size:23px;margin-bottom:7px}
+.sub{color:#766d83;font-size:13px;line-height:1.55;margin-bottom:22px}
+.balance{background:#f0e8ff;border-radius:14px;padding:15px;margin-bottom:20px}
+.balance label{display:block;color:#6f6286;font-size:12px;margin-bottom:6px}
+.balance strong{font-size:25px;color:#5420b8}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input{width:100%;padding:14px;border:1px solid #ded5ed;border-radius:11px;font-size:16px;outline:none;background:#fff;color:#25163e}
+.field input:focus{border-color:#5420b8;box-shadow:0 0 0 3px #5420b81a}
+.note{font-size:12px;color:#766d83;line-height:1.5;margin:3px 0 16px}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:#5420b8;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#message{display:none;margin-top:15px;padding:13px;border-radius:11px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#message.error{display:block;background:#fff0f0;color:#a21d1d}
+#message.success{display:block;background:#edfff4;color:#126b39}
+#message.info{display:block;background:#f0e8ff;color:#5420b8}
 </style>
 </head>
-
 <body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="index.html" aria-label="Back to dashboard">‹</a>
+    <div class="brand">WLW<span>DATA</span></div>
+  </div>
 
-<div class="header">
-    <div class="header-top">
-        <div class="back" onclick="goHome()">‹</div>
-        <h2>Transfer Money</h2>
-    </div>
-</div>
-
-<div class="container">
+  <main class="card">
+    <h1 class="heading">Transfer Money</h1>
+    <p class="sub">Send money directly from your WLWDATA wallet to another WLWDATA user.</p>
 
     <div class="balance">
-        <small>Available Balance</small>
-        <h1>₦0.00</h1>
+      <label>Your available wallet balance</label>
+      <strong id="balance">Loading balance...</strong>
     </div>
 
-    <div class="card">
+    <form id="transferForm">
+      <div class="field">
+        <label for="recipientUid">Recipient WLWDATA User ID (UID)</label>
+        <input id="recipientUid" name="recipientUid" type="text" autocomplete="off" placeholder="Paste recipient's Firebase User ID" required>
+      </div>
 
-        <label>Bank</label>
+      <div class="field">
+        <label for="amount">Amount (₦)</label>
+        <input id="amount" name="amount" type="number" min="10" max="100000" step="0.01" inputmode="decimal" placeholder="e.g. 500" required>
+      </div>
 
-        <select id="bank">
-            <option value="">Select Bank</option>
-            <option>Access Bank</option>
-            <option>First Bank</option>
-            <option>GTBank</option>
-            <option>UBA</option>
-            <option>Zenith Bank</option>
-            <option>Opay</option>
-            <option>PalmPay</option>
-            <option>Kuda Bank</option>
-            <option>Moniepoint</option>
-        </select>
+      <div class="field">
+        <label for="transactionPin">4-digit Transaction PIN</label>
+        <input id="transactionPin" name="transactionPin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="Enter your PIN" required>
+      </div>
 
-        <label>Account Number</label>
-
-        <input
-            type="number"
-            id="account"
-            placeholder="Enter 10-digit account number"
-            maxlength="10"
-        >
-
-        <label>Account Name</label>
-
-        <input
-            type="text"
-            id="accountName"
-            placeholder="Account name"
-        >
-
-        <label>Amount</label>
-
-        <input
-            type="number"
-            id="amount"
-            placeholder="Enter amount"
-            min="100"
-        >
-
-        <div class="amounts">
-
-            <button onclick="setAmount(500)">
-                ₦500
-            </button>
-
-            <button onclick="setAmount(1000)">
-                ₦1,000
-            </button>
-
-            <button onclick="setAmount(2000)">
-                ₦2,000
-            </button>
-
-            <button onclick="setAmount(5000)">
-                ₦5,000
-            </button>
-
-            <button onclick="setAmount(10000)">
-                ₦10,000
-            </button>
-
-            <button onclick="setAmount(20000)">
-                ₦20,000
-            </button>
-
-        </div>
-
-        <label>Narration</label>
-
-        <input
-            type="text"
-            id="narration"
-            placeholder="Optional"
-        >
-
-        <button class="main-btn" onclick="continueTransfer()">
-            Continue Transfer
-        </button>
-
-        <div class="message" id="message"></div>
-
-    </div>
-
-    <div class="card">
-
-        <p class="note">
-            ⚠️ Wannan shafin na WLWDATA demo ne a yanzu.
-            Ba ya yin real bank transfer. Daga baya za mu
-            haɗa bank transfer/API da verification na account.
-        </p>
-
-    </div>
-
+      <p class="note">Confirm the recipient UID carefully. Transfers are processed against your live WLWDATA wallet. Never share your transaction PIN.</p>
+      <button id="sendButton" type="submit">Transfer Now</button>
+    </form>
+    <div id="message" role="status"></div>
+  </main>
 </div>
 
-<script>
+<script type="module">
+import {auth} from "./firebase.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-function goHome(){
-    window.location.href = "index.html";
+const API = "https://wlwdataapp-backend-api.onrender.com";
+let currentUser = null;
+let currentBalance = 0;
+let busy = false;
+
+const $ = id => document.getElementById(id);
+const form = $("transferForm");
+const button = $("sendButton");
+const balanceEl = $("balance");
+const messageEl = $("message");
+
+function money(value){
+  return "₦" + Number(value || 0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function message(text,type="info"){
+  messageEl.textContent = text;
+  messageEl.className = type;
+}
+async function loadBalance(){
+  if(!currentUser) return;
+  try{
+    const token = await currentUser.getIdToken();
+    const response = await fetch(API + "/api/wallet", {
+      method:"GET",
+      headers:{Authorization:"Bearer " + token, Accept:"application/json"}
+    });
+    const data = await response.json();
+    if(!response.ok || data.success !== true){
+      throw new Error(data.message || "Could not load wallet balance.");
+    }
+    currentBalance = Number(data.walletBalanceKobo || 0) / 100;
+    balanceEl.textContent = money(currentBalance);
+  }catch(error){
+    balanceEl.textContent = "Unavailable";
+    message(error.message || "Could not load balance. Please reload.", "error");
+  }
 }
 
-function setAmount(amount){
-    document.getElementById("amount").value = amount;
-}
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if(!user){
+    message("Please log in to your WLWDATA account first.", "error");
+    button.disabled = true;
+    balanceEl.textContent = "Login required";
+    return;
+  }
+  loadBalance();
+});
 
-function continueTransfer(){
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if(busy) return;
+  if(!currentUser){
+    message("Please log in first.", "error");
+    return;
+  }
 
-    const bank =
-        document.getElementById("bank").value;
+  const recipientUid = $("recipientUid").value.trim();
+  const amount = Number($("amount").value);
+  const transactionPin = $("transactionPin").value;
 
-    const account =
-        document.getElementById("account").value.trim();
+  if(!recipientUid){
+    message("Enter the recipient's WLWDATA User ID.", "error");
+    return;
+  }
+  if(recipientUid === currentUser.uid){
+    message("You cannot transfer money to your own account.", "error");
+    return;
+  }
+  if(!Number.isFinite(amount) || amount < 10 || amount > 100000 || Math.round(amount*100) !== amount*100){
+    message("Enter an amount from ₦10 to ₦100,000 (up to 2 decimal places).", "error");
+    return;
+  }
+  if(amount > currentBalance){
+    message("Insufficient wallet balance.", "error");
+    return;
+  }
+  if(!/^[0-9]{4}$/.test(transactionPin)){
+    message("Transaction PIN must be exactly 4 digits.", "error");
+    return;
+  }
 
-    const accountName =
-        document.getElementById("accountName").value.trim();
+  const confirmed = confirm(
+    "Confirm LIVE wallet transfer\n\nRecipient UID: " + recipientUid +
+    "\nAmount: " + money(amount) + "\n\nProceed with this transfer?"
+  );
+  if(!confirmed) return;
 
-    const amount =
-        Number(document.getElementById("amount").value);
+  busy = true;
+  button.disabled = true;
+  button.textContent = "PROCESSING TRANSFER...";
+  message("Submitting transfer securely...", "info");
 
-    const message =
-        document.getElementById("message");
+  try{
+    const token = await currentUser.getIdToken(true);
+    const response = await fetch(API + "/api/wallet/transfer", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        Authorization:"Bearer " + token
+      },
+      body:JSON.stringify({
+        recipientUid,
+        amount,
+        transactionPin
+      })
+    });
 
-    if(bank === ""){
-        showMessage("Please select a bank.", "red");
-        return;
+    let data;
+    try{data = await response.json();}
+    catch{throw new Error("Backend returned an invalid response.");}
+
+    if(!response.ok || data.success !== true){
+      throw new Error(data.message || data.error || "Transfer failed.");
     }
 
-    if(account.length !== 10){
-        showMessage(
-            "Please enter a valid 10-digit account number.",
-            "red"
-        );
-        return;
-    }
-
-    if(accountName === ""){
-        showMessage(
-            "Please enter the account name.",
-            "red"
-        );
-        return;
-    }
-
-    if(!amount || amount < 100){
-        showMessage(
-            "Please enter an amount of at least ₦100.",
-            "red"
-        );
-        return;
-    }
-
-    showMessage(
-        "Transfer of ₦" +
-        amount.toLocaleString() +
-        " to " +
-        accountName +
-        " (" + bank + ") selected. Confirmation page will come next.",
-        "green"
+    message(
+      (data.message || "Transfer completed successfully.") +
+      (data.reference ? "\nReference: " + data.reference : ""),
+      "success"
     );
-}
-
-function showMessage(text, color){
-
-    const message =
-        document.getElementById("message");
-
-    message.style.display = "block";
-    message.style.color = color;
-    message.innerText = text;
-}
-
+    $("transactionPin").value = "";
+    $("amount").value = "";
+    $("recipientUid").value = "";
+    await loadBalance();
+  }catch(error){
+    message(error.message || "Transfer request failed. Please check transaction history before retrying.", "error");
+  }finally{
+    busy = false;
+    button.disabled = false;
+    button.textContent = "Transfer Now";
+  }
+});
 </script>
-
 </body>
 </html>
