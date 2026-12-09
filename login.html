@@ -31,8 +31,8 @@ a{color:#5420b8;font-weight:bold;text-decoration:none}
 <p class="subtitle">Login to your WLWDATA account.</p>
 
 <form id="loginForm">
-<label for="email">Email Address</label>
-<input id="email" type="email" autocomplete="email" placeholder="Enter your email" required>
+<label for="phone">Phone Number</label>
+<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter your phone number" required>
 
 <label for="password">Password</label>
 <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
@@ -44,25 +44,40 @@ a{color:#5420b8;font-weight:bold;text-decoration:none}
 
 <div class="links">
 <a href="register.html">Create Account</a>
+<a href="#" id="changePhone">Use another number</a>
 <a href="#" id="forgotPassword">Forgot Password?</a>
 </div>
 <p class="notice">WLWDATA — Digital Services Platform</p>
 </main>
 
 <script type="module">
-import { auth, loginUser, authReady } from "./firebase.js";
+import { auth, loginWithPhone, authReady } from "./firebase.js";
 import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const SESSION_KEY = "WLWDATA_LOGIN_VERIFIED";
-const EMAIL_KEY = "WLWDATA_SAVED_EMAIL";
+const PHONE_KEY = "WLWDATA_SAVED_PHONE";
 
 const form = document.getElementById("loginForm");
-const emailInput = document.getElementById("email");
+const phoneInput = document.getElementById("phone");
 const passwordInput = document.getElementById("password");
 const loginButton = document.getElementById("loginButton");
 const message = document.getElementById("message");
 
-emailInput.value = localStorage.getItem(EMAIL_KEY) || "";
+phoneInput.value = localStorage.getItem(PHONE_KEY) || "";
+const phoneLabel = phoneInput.previousElementSibling;
+function applySavedPhoneMode() {
+  const saved = Boolean(localStorage.getItem(PHONE_KEY));
+  phoneInput.style.display = saved ? "none" : "block";
+  phoneLabel.style.display = saved ? "none" : "block";
+}
+applySavedPhoneMode();
+document.getElementById("changePhone").addEventListener("click", event => {
+  event.preventDefault();
+  localStorage.removeItem(PHONE_KEY);
+  phoneInput.value = "";
+  applySavedPhoneMode();
+  phoneInput.focus();
+});
 
 function showMessage(text, success = false) {
   message.style.display = "block";
@@ -71,8 +86,8 @@ function showMessage(text, success = false) {
   message.textContent = text;
 }
 
-function saveEmail(email) {
-  localStorage.setItem(EMAIL_KEY, email.trim().toLowerCase());
+function savePhone(phone) {
+  localStorage.setItem(PHONE_KEY, phone.trim());
 }
 
 function markLoginVerified() {
@@ -83,7 +98,7 @@ function openDashboard() {
   window.location.replace("index.html");
 }
 
-// EMAIL + PASSWORD LOGIN
+// PHONE NUMBER + PASSWORD LOGIN
 form.addEventListener("submit", async event => {
   event.preventDefault();
   loginButton.disabled = true;
@@ -91,10 +106,10 @@ form.addEventListener("submit", async event => {
 
   try {
     await authReady;
-    const email = emailInput.value.trim().toLowerCase();
-    await loginUser(email, passwordInput.value);
+    const phone = phoneInput.value.trim();
+    await loginWithPhone(phone, passwordInput.value);
 
-    saveEmail(email);
+    savePhone(phone);
     markLoginVerified();
     passwordInput.value = "";
     openDashboard();
@@ -110,7 +125,8 @@ form.addEventListener("submit", async event => {
 // FORGOT PASSWORD
 document.getElementById("forgotPassword").addEventListener("click", async event => {
   event.preventDefault();
-  const email = emailInput.value.trim().toLowerCase();
+  const email = prompt("Enter the email address registered on your WLWDATA account:");
+  if (!email) return;
 
   if (!email) {
     showMessage("Enter your email address first.");
@@ -127,3 +143,4 @@ document.getElementById("forgotPassword").addEventListener("click", async event 
 </script>
 </body>
 </html>
+
