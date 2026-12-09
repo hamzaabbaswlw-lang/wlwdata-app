@@ -15,11 +15,6 @@ import {
   doc,
   setDoc,
   getDoc,
-  getDocs,
-  collection,
-  query,
-  where,
-  limit,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -87,58 +82,6 @@ async function registerUser(fullName, email, password, phone) {
       "Your account was created, but your profile could not be saved. Please contact support."
     );
   }
-}// Phone lookup helper. Firestore Rules must permit querying Users by phone.
-function normalizeNigeriaPhone(value) {
-  let digits = String(value || "").replace(/\D/g, "");
-  if (digits.startsWith("234")) digits = "0" + digits.slice(3);
-  if (digits.length === 10 && !digits.startsWith("0")) digits = "0" + digits;
-  return digits;
-}
-
-async function findUserByPhone(phone) {
-  const clean = normalizeNigeriaPhone(phone);
-  if (!clean) return null;
-
-  const candidates = [...new Set([
-    clean,
-    clean.startsWith("0") ? "234" + clean.slice(1) : clean,
-    clean.startsWith("0") ? "+234" + clean.slice(1) : clean
-  ])];
-
-  for (const candidate of candidates) {
-    const q = query(
-      collection(db, "Users"),
-      where("phone", "==", candidate),
-      limit(2)
-    );
-
-    const snap = await getDocs(q);
-
-    if (snap.size > 1) {
-      throw new Error("This phone number is linked to multiple accounts.");
-    }
-
-    if (!snap.empty) {
-      return {
-        uid: snap.docs[0].id,
-        ...snap.docs[0].data()
-      };
-    }
-  }
-
-  return null;
-}
-
-async function loginWithPhone(phone, password) {
-  await authReady;
-
-  const profile = await findUserByPhone(phone);
-
-  if (!profile || !profile.email) {
-    throw new Error("No account was found for this phone number. Check it and try again.");
-  }
-
-  return loginUser(profile.email, password);
 }
 
 async function loginUser(email, password) {
@@ -170,9 +113,6 @@ export {
   authReady,
   registerUser,
   loginUser,
-  loginWithPhone,
-  findUserByPhone,
-  normalizeNigeriaPhone,
   getUserProfile,
   logoutUser,
   onAuthStateChanged
