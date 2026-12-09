@@ -33,6 +33,23 @@ main{width:100%;max-width:650px;margin:auto;padding:0 16px}
 .icon{width:43px;height:43px;display:grid;place-items:center;background:#efe7ff;border-radius:13px;font-size:22px}
 .quick-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .quick-link{display:block;background:white;padding:17px;border-radius:13px;text-decoration:none;color:#5420b8;font-size:14px;font-weight:bold}
+.whatsapp-group{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  background:#25D366;
+  color:#fff;
+  padding:16px;
+  border-radius:13px;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:bold;
+  margin-top:18px;
+  box-shadow:0 4px 15px rgba(37,211,102,.18);
+}
+.whatsapp-group:active{transform:scale(.98)}
+
 .status{font-size:12px;color:#777083;margin-top:20px;text-align:center;line-height:1.6}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee7f7;display:flex;justify-content:space-around;padding:13px 5px;z-index:10}
 .bottom-nav a{text-decoration:none;color:#6d647b;font-size:11px;text-align:center}
@@ -129,6 +146,11 @@ Please wait while your account loads.
 <a class="quick-link" href="settings.html">⚙️ Account Settings</a>
 <a class="quick-link" href="transactions.html">🧾 Transaction History</a>
 </section>
+      <a class="whatsapp-group" href="https://chat.whatsapp.com/Jk9R4tgo0zVAmTZ1d9E2aW?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" onclick="window.open(this.href, '_system'); return false;" >
+        <span style="font-size:22px">💬</span>
+        <span>Join Our WhatsApp Group</span>
+      </a>
+
 
 <p class="status">
 WLWDATA — Digital Services Platform<br>
@@ -191,4 +213,5 @@ if ("serviceWorker" in navigator) {
 </script>
 
 </body>
-</html>
+  </html>
+  
