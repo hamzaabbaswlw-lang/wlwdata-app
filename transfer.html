@@ -50,8 +50,8 @@ button:disabled{opacity:.6;cursor:wait}
 
     <form id="transferForm">
       <div class="field">
-        <label for="recipientUid">Recipient WLWDATA User ID (UID)</label>
-        <input id="recipientUid" name="recipientUid" type="text" autocomplete="off" placeholder="Paste recipient's Firebase User ID" required>
+        <label for="recipientUid">Recipient Phone Number</label>
+        <input id="recipientPhone" name="recipientPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="Enter recipient phone number" required>
       </div>
 
       <div class="field">
@@ -64,7 +64,7 @@ button:disabled{opacity:.6;cursor:wait}
         <input id="transactionPin" name="transactionPin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="Enter your PIN" required>
       </div>
 
-      <p class="note">Confirm the recipient UID carefully. Transfers are processed against your live WLWDATA wallet. Never share your transaction PIN.</p>
+      <p class="note">Confirm the recipient phone number carefully. Transfers are processed against your live WLWDATA wallet. Never share your transaction PIN.</p>
       <button id="sendButton" type="submit">Transfer Now</button>
     </form>
     <div id="message" role="status"></div>
@@ -72,7 +72,7 @@ button:disabled{opacity:.6;cursor:wait}
 </div>
 
 <script type="module">
-import {auth} from "./firebase.js";
+import {auth, findUserByPhone, normalizeNigeriaPhone} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const API = "https://wlwdataapp-backend-api.onrender.com";
@@ -132,16 +132,12 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const recipientUid = $("recipientUid").value.trim();
+  const recipientPhone = normalizeNigeriaPhone($("recipientPhone").value.trim());
   const amount = Number($("amount").value);
   const transactionPin = $("transactionPin").value;
 
-  if(!recipientUid){
-    message("Enter the recipient's WLWDATA User ID.", "error");
-    return;
-  }
-  if(recipientUid === currentUser.uid){
-    message("You cannot transfer money to your own account.", "error");
+  if(!recipientPhone){
+    message("Enter the recipient's phone number.", "error");
     return;
   }
   if(!Number.isFinite(amount) || amount < 10 || amount > 100000 || Math.round(amount*100) !== amount*100){
@@ -158,7 +154,7 @@ form.addEventListener("submit", async event => {
   }
 
   const confirmed = confirm(
-    "Confirm LIVE wallet transfer\n\nRecipient UID: " + recipientUid +
+    "Confirm LIVE wallet transfer\n\nRecipient phone: " + recipientPhone +
     "\nAmount: " + money(amount) + "\n\nProceed with this transfer?"
   );
   if(!confirmed) return;
@@ -169,6 +165,9 @@ form.addEventListener("submit", async event => {
   message("Submitting transfer securely...", "info");
 
   try{
+    const recipientProfile = await findUserByPhone(recipientPhone);
+    if (!recipientProfile || !recipientProfile.uid) throw new Error("No WLWDATA account found for that phone number.");
+    if (recipientProfile.uid === currentUser.uid) throw new Error("You cannot transfer money to your own account.");
     const token = await currentUser.getIdToken(true);
     const response = await fetch(API + "/api/wallet/transfer", {
       method:"POST",
@@ -177,7 +176,7 @@ form.addEventListener("submit", async event => {
         Authorization:"Bearer " + token
       },
       body:JSON.stringify({
-        recipientUid,
+        recipientUid: recipientProfile.uid,
         amount,
         transactionPin
       })
@@ -198,7 +197,7 @@ form.addEventListener("submit", async event => {
     );
     $("transactionPin").value = "";
     $("amount").value = "";
-    $("recipientUid").value = "";
+    $("recipientPhone").value = "";
     await loadBalance();
   }catch(error){
     message(error.message || "Transfer request failed. Please check transaction history before retrying.", "error");
@@ -210,4 +209,5 @@ form.addEventListener("submit", async event => {
 });
 </script>
 </body>
-</html>
+  </html>
+  
