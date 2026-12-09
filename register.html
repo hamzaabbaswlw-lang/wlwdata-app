@@ -170,6 +170,16 @@
     required
   >
 
+  <label for="confirmPassword">Confirm Password</label>
+  <input
+    id="confirmPassword"
+    type="password"
+    autocomplete="new-password"
+    minlength="6"
+    placeholder="Re-enter your password"
+    required
+  >
+
   <button id="submitButton" type="submit">
     Create Account
   </button>
@@ -222,6 +232,8 @@
       const phone = document.getElementById("phone").value.trim();
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      if (password !== confirmPassword) { showMessage("Passwords do not match."); return; }
 
       button.disabled = true;
       button.textContent = "Creating account...";
