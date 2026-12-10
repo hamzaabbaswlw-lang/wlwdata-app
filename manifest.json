@@ -8,7 +8,7 @@
   "short_name": "WLWDATA",
   "start_url": "/",
   "theme_color": "#a7119a",
-  "description": "buyData,Airtime and pay for service with wlwdata.",
+  "description": "buyData, Airtime and pay for service with wlwdata.",
   "id": "wlwdata-app",
   "lang": "en",
   "display_override": [
@@ -17,5 +17,25 @@
   ],
   "categories": [
     "finance"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
