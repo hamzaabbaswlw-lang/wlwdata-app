@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#5124a5">
+<title>WLWDATA Admin Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}body{background:#f5f4fa;color:#24213a}header{background:#5124a5;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}header h2{font-size:20px}button{border:0;border-radius:8px;padding:11px 14px;cursor:pointer;font-weight:bold}button:disabled{opacity:.6;cursor:not-allowed}.logout{background:#fff;color:#5124a5}.container{width:94%;max-width:1200px;margin:24px auto}.login-box,.panel,.stat,.details{background:#fff;padding:20px;border-radius:13px;box-shadow:0 3px 15px #0000000c}.login-box{max-width:420px;margin:70px auto}h1{color:#5124a5;margin-bottom:10px}h3{margin-bottom:15px}.login-box input{width:100%;padding:13px;margin:9px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}.primary{background:#5124a5;color:#fff;width:100%;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{border-left:5px solid #5124a5;min-width:0}.stat p{color:#777;margin-bottom:8px;font-size:14px}.stat strong{font-size:25px;color:#5124a5;overflow-wrap:anywhere}.panel{margin-top:18px;overflow:hidden}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{flex:1;min-width:180px;margin:0;padding:12px;border:1px solid #ddd;border-radius:8px}.purple{background:#5124a5;color:#fff}.green{background:#16834a;color:#fff}.blue{background:#1769aa;color:#fff}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:12px;text-align:left;border-bottom:1px solid #eee;font-size:13px;white-space:nowrap}th{background:#f2edfa;color:#5124a5}.details{margin-top:18px;display:none}.detail-row{padding:11px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}.detail-row span{display:block;color:#777;font-size:13px;margin-bottom:5px}.detail-row strong{color:#29213c}.message{margin-top:12px;font-size:14px;color:#b3261e;overflow-wrap:anywhere}.muted{color:#777;font-size:13px;margin-top:10px}.hidden{display:none!important}.wallet-card{background:#f2edfa;border-radius:12px;padding:18px;margin:15px 0}.wallet-card p{color:#666;font-size:13px}.wallet-card strong{font-size:27px;color:#5124a5;display:block;margin:8px 0}.section-title{margin:22px 0 10px;color:#5124a5}.action-row{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.action-row button{flex:1}.provider-output{background:#171522;color:#d9f7df;padding:15px;border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:400px;overflow:auto;line-height:1.5}.provider-actions{display:flex;gap:10px;flex-wrap:wrap}.provider-actions button{flex:1;min-width:140px}.success-text{color:#16834a}.profit{color:#16834a;font-weight:bold}.loss{color:#b3261e;font-weight:bold}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f2edfa;color:#5124a5;font-size:11px;font-weight:bold}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){header h2{font-size:17px}.container{width:92%}.login-box,.panel,.stat,.details{padding:15px}.stat strong{font-size:22px}.stats{gap:9px}}
+
+/* WLWDATA modern purple dashboard redesign */
+body{background:#f4efff;color:#241044;font-family:Inter,Arial,sans-serif}
+#dashboardSection{min-height:100vh}
+#dashboardSection>header{background:rgba(255,255,255,.9);color:#3c087e;border-bottom:1px solid #e2d2ff;padding:20px 28px;position:sticky;top:0;z-index:15;box-shadow:0 4px 18px #3b087e0b}
+#dashboardSection>header h2{font-size:28px;font-weight:800}
+#dashboardSection>header h2:after{content:' Admin Dashboard';display:block;font-size:13px;font-weight:500;color:#76668e}
+.container{width:100%;max-width:1600px;margin:0;padding:24px 28px}
+.panel,.stat,.details,.login-box{border:1px solid #e2d2ff;border-radius:17px;box-shadow:0 5px 22px #4c138b08;background:#fff}
+.stats{gap:12px}
+.stat{border-left:0;padding:18px;display:flex;align-items:center;min-height:112px;position:relative}
+.stat p{font-size:13px;color:#6f6088}
+.stat strong{font-size:27px;color:#241044}
+.stat:nth-child(1){border-top:4px solid #7014df}.stat:nth-child(2){border-top:4px solid #0d83f2}.stat:nth-child(3){border-top:4px solid #13b65a}.stat:nth-child(4){border-top:4px solid #f59e0b}
+.panel{padding:21px;margin-top:18px}
+.panel h3{font-size:19px;color:#241044}
+th{background:#f1e8ff;color:#5b13c5}td{color:#312347}
+button{transition:.15s}button:hover{filter:brightness(.96);transform:translateY(-1px)}
+.primary,.purple{background:#5b13c5;color:#fff}.green{background:#159447;color:white}
+.toolbar input,.login-box input{border-color:#ded1f5}
+.message{color:#b3261e}
+.welcome-modern{padding:30px;border-radius:20px;background:linear-gradient(110deg,#3b0085,#6500d5,#27005c);color:white;margin-bottom:18px;position:relative;overflow:hidden}
+.welcome-modern h2{font-size:36px;font-weight:800;position:relative;z-index:1}.welcome-modern p{font-size:17px;font-style:italic;margin-top:8px;position:relative;z-index:1}
+.welcome-modern:after{content:'🌍';position:absolute;right:32px;top:12px;font-size:90px;opacity:.25}
+.dash-shell{display:flex;min-height:100vh;background:#f4efff}
+.dash-sidebar{width:260px;min-width:260px;background:linear-gradient(180deg,#26005d,#19003d);color:#fff;padding:18px 13px;display:flex;flex-direction:column}
+.dash-brand{text-align:center;padding:12px 4px 25px}.dash-brand .cloud{font-size:52px}.dash-brand h2{font-size:28px;color:#fff;margin:8px 0}.dash-brand p{font-size:12px;color:#e5d5ff}
+.dash-nav{display:flex;flex-direction:column;gap:6px}.dash-nav button{background:transparent;color:white;text-align:left;padding:14px 16px;border-radius:12px;font-weight:500;display:flex;gap:14px;align-items:center}.dash-nav button i{width:22px;font-size:18px}.dash-nav button.active,.dash-nav button:hover{background:linear-gradient(90deg,#7418e8,#6513ce)}
+.dash-main{flex:1;min-width:0}.dash-main header{display:flex}.dash-main .container{padding-top:22px}
+@media(max-width:900px){.dash-sidebar{width:215px;min-width:215px}.container{padding:18px}.welcome-modern h2{font-size:28px}}
+@media(max-width:700px){.dash-shell{display:block}.dash-sidebar{width:100%;min-width:0;padding:10px}.dash-brand{padding:5px}.dash-brand .cloud{font-size:28px}.dash-brand h2{font-size:20px}.dash-brand p{display:none}.dash-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.dash-nav button{padding:9px 6px;justify-content:center;gap:5px;font-size:11px;flex-direction:column;text-align:center}.dash-nav button i{font-size:16px}.dash-main header{padding:14px}.dash-main header h2{font-size:19px!important}.dash-main header h2:after{font-size:11px}.container{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px;min-height:95px}.stat strong{font-size:21px}.welcome-modern{padding:20px}.welcome-modern h2{font-size:23px}.welcome-modern p{font-size:13px}}
+
+
+/* WLWDATA Admin UI refresh — styling only, existing API/functions preserved */
+:root{--wlw-purple:#5d18c9;--wlw-deep:#21004f;--wlw-lilac:#f3edff;--wlw-border:#e8def8;--wlw-ink:#21133a;--wlw-muted:#796b91;--wlw-green:#0e9f6e}
+*{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:linear-gradient(135deg,#f8f5ff 0%,#f2effa 55%,#f8f7fc 100%);color:var(--wlw-ink)}
+#loginSection{border:1px solid var(--wlw-border);border-radius:24px;box-shadow:0 22px 65px #3c087e14;padding:32px;position:relative;overflow:hidden}
+#loginSection:before{content:'';position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(90deg,#4b00a8,#8b5cf6,#c4a5ff)}
+#loginSection h1{font-size:30px;font-weight:850;letter-spacing:-.8px;margin-top:8px}
+#loginSection h3{color:#5c4a77;font-weight:650}
+#loginSection input{background:#fbfaff;border:1px solid #e5dcf4;border-radius:12px;padding:14px 15px;outline:none}
+#loginSection input:focus,.toolbar input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf61b}
+#dashboardSection .dash-shell{background:transparent;gap:0}
+#dashboardSection .dash-sidebar{background:linear-gradient(180deg,#260052 0%,#1c003e 100%);box-shadow:8px 0 35px #23004e10;padding:22px 14px}
+#dashboardSection .dash-brand{padding:12px 6px 28px}
+#dashboardSection .dash-brand .cloud{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;margin:auto;background:linear-gradient(145deg,#8b5cf6,#5b13c5);box-shadow:0 9px 28px #8b5cf64d;font-size:32px}
+#dashboardSection .dash-brand h2{font-size:25px;letter-spacing:.5px}
+#dashboardSection .dash-brand p{letter-spacing:.4px;color:#d8c6fa}
+#dashboardSection .dash-nav button{border:1px solid transparent;color:#e8dcff;border-radius:13px;transition:background .2s,border .2s,transform .2s}
+#dashboardSection .dash-nav button.active{background:linear-gradient(100deg,#7628e7,#5d18c9);border-color:#9c68f1;box-shadow:0 8px 22px #5d18c933;color:white}
+#dashboardSection .dash-nav button:hover{background:#ffffff12;transform:translateX(2px)}
+#dashboardSection .dash-main{background:transparent}
+#dashboardSection .dash-main>header{background:#ffffffd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--wlw-border);padding:18px 28px;box-shadow:0 5px 24px #2d075a08}
+#dashboardSection .dash-main>header h2{font-size:22px;color:#351064;letter-spacing:-.45px}
+#dashboardSection .dash-main>header h2:after{content:'Control center';display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#8b7aab;margin-top:4px}
+#dashboardSection .logout{border:1px solid #e7daf8;background:#f5efff;color:#5d18c9;border-radius:11px;padding:10px 16px}
+#dashboardSection .container{max-width:1700px;padding:26px 28px}
+#dashboardSection .welcome-modern{background:linear-gradient(115deg,#2c005d 0%,#5d18c9 58%,#8b5cf6 100%);border:1px solid #7134d5;border-radius:22px;padding:30px 32px;box-shadow:0 14px 35px #5d18c91c;margin-bottom:22px}
+#dashboardSection .welcome-modern h2{font-size:clamp(23px,3vw,34px);letter-spacing:-.8px}
+#dashboardSection .welcome-modern p{font-size:14px;font-style:normal;color:#e9ddff}
+#dashboardSection .welcome-modern:after{content:'WLW';font-size:76px;font-weight:900;letter-spacing:-5px;right:28px;top:23px;color:#fff;opacity:.12}
+#dashboardSection .stats{gap:16px;margin-bottom:22px}
+#dashboardSection .stat{border:1px solid var(--wlw-border);border-top:4px solid #7c3aed;border-radius:18px;padding:21px;background:#fff;min-height:120px;box-shadow:0 7px 24px #3d0b7a07;display:block}
+#dashboardSection .stat:nth-child(2){border-top-color:#2196f3}#dashboardSection .stat:nth-child(3){border-top-color:#10b981}#dashboardSection .stat:nth-child(4){border-top-color:#f59e0b}
+#dashboardSection .stat p{color:var(--wlw-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.55px;margin-bottom:12px}
+#dashboardSection .stat strong{font-size:clamp(22px,2.3vw,30px);font-weight:850;letter-spacing:-.7px;color:#2b1248}
+#dashboardSection .panel{background:#fff;border:1px solid var(--wlw-border);border-radius:19px;padding:22px;margin-top:18px;box-shadow:0 7px 26px #3d0b7a06}
+#dashboardSection .panel h3{font-size:17px;font-weight:800;letter-spacing:-.25px;color:#2c1648;margin-bottom:9px}
+#dashboardSection .muted{color:#817394;line-height:1.55}
+#dashboardSection .toolbar{margin-top:15px;gap:9px}
+#dashboardSection .toolbar input{background:#fcfaff;border:1px solid #e5dcf4;border-radius:11px;padding:12px 14px;color:#2a1746}
+#dashboardSection button{border-radius:11px;font-weight:750;letter-spacing:.1px;transition:filter .15s,transform .15s}
+#dashboardSection button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+#dashboardSection .purple,#dashboardSection .primary{background:linear-gradient(135deg,#6d28d9,#5312b7);box-shadow:0 5px 13px #5d18c91a}
+#dashboardSection .green{background:linear-gradient(135deg,#10a66d,#087f54)}
+#dashboardSection .blue{background:linear-gradient(135deg,#2588e8,#1769aa)}
+#dashboardSection .wallet-card{background:linear-gradient(135deg,#f4edff,#fbf9ff);border:1px solid #e4d6fb;border-radius:15px}
+#dashboardSection th{background:#f2eaff;color:#5d18c9;font-size:11px;text-transform:uppercase;letter-spacing:.45px;border-bottom:1px solid #e7dcf7}
+#dashboardSection td{border-bottom:1px solid #f0eaf8;color:#3b2a52;font-size:12px}
+#dashboardSection tbody tr:hover{background:#fcfaff}
+#dashboardSection .details{border:1px solid var(--wlw-border);border-radius:17px;box-shadow:0 7px 26px #3d0b7a06}
+#dashboardSection .pill{background:#f0e7ff;color:#5d18c9;border:1px solid #e4d5ff}
+@media(max-width:900px){#dashboardSection .dash-sidebar{width:225px;min-width:225px}#dashboardSection .container{padding:18px}}
+@media(max-width:700px){#dashboardSection .dash-sidebar{width:100%;min-width:0;padding:10px 12px}#dashboardSection .dash-brand .cloud{width:44px;height:44px;border-radius:13px;font-size:22px}#dashboardSection .dash-brand h2{font-size:18px;margin:5px}#dashboardSection .dash-nav{gap:5px}#dashboardSection .dash-nav button{border-radius:10px;padding:8px 4px;font-size:10px}#dashboardSection .dash-main>header{padding:13px 15px}#dashboardSection .dash-main>header h2{font-size:18px}#dashboardSection .container{padding:12px}#dashboardSection .welcome-modern{padding:20px;border-radius:16px}#dashboardSection .welcome-modern:after{font-size:45px;right:15px;top:14px}#dashboardSection .stats{gap:9px}#dashboardSection .stat{padding:13px;min-height:98px;border-radius:13px}#dashboardSection .stat p{font-size:10px;letter-spacing:.25px;margin-bottom:8px}#dashboardSection .stat strong{font-size:20px}#dashboardSection .panel{padding:14px;border-radius:14px}#dashboardSection .panel h3{font-size:15px}}
+
+
+@media(min-width:1100px){#dashboardSection .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1450px){#dashboardSection .stats{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:700px){#dashboardSection .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head><body>
+<section id="loginSection" class="login-box">
+<h1>WLWDATA</h1><h3>Admin Login</h3>
+<form id="loginForm"><input type="email" id="email" placeholder="Admin Email" required><input type="password" id="password" placeholder="Password" required><button class="primary" id="loginButton">Login</button></form>
+<p id="loginMessage" class="message"></p>
+</section>
+<section id="dashboardSection" class="hidden">
+<header><h2>WLWDATA Admin</h2><button class="logout" id="logoutButton">Logout</button></header>
+<main class="container">
+<div class="stats" id="overview">
+ <div class="stat"><p>Total Registered Users</p><strong id="totalUsers">0</strong></div>
+ <div class="stat"><p>Total Profit Today</p><strong id="profitToday">₦0.00</strong></div>
+ <div class="stat"><p>Total Profit This Week</p><strong id="profitWeek">₦0.00</strong></div>
+ <div class="stat"><p>Total Profit This Month</p><strong id="profitMonth">₦0.00</strong></div>
+ <div class="stat"><p>Total Profit This Year</p><strong id="profitYear">₦0.00</strong></div>
+ <div class="stat"><p>Total Transactions</p><strong id="totalTransactions">0</strong></div>
+ <div class="stat"><p>Airtime Profit (Recent 300)</p><strong id="airtimeProfitRecent">₦0.00</strong></div>
+ <div class="stat"><p>Transfer Fees (Recent 300)</p><strong id="transferFeesRecent">₦0.00</strong></div>
+</div>
+<section class="panel" id="transactionsPanel"><h3>All Transactions & Profit</h3><p class="muted">Profit is calculated for successful Data purchases only: selling price minus recorded data supplier cost. Wallet funding and other non-sales are not counted as profit.</p><div class="toolbar" style="margin-top:14px"><input type="search" id="transactionSearch" placeholder="Search reference, user ID, type or phone..."><button class="purple" id="refreshTransactionsButton">Refresh</button></div><p id="allTransactionsMessage" class="muted">Loading transactions...</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Reference</th><th>User ID</th><th>Type</th><th>Amount</th><th>Provider Cost</th><th>Profit</th><th>Status</th></tr></thead><tbody id="allTransactionsTable"></tbody></table></div></section>
+
+
+<section class="panel" id="resellerApprovalPanel">
+ <div class="panel-heading"><h3>🤝 WLWDATA Reseller Management & Approval</h3></div>
+ <p class="muted">Approve a reseller application by Firebase UID and optionally credit their reseller wallet. This calls the live admin approval endpoint.</p>
+ <div style="max-width:650px;margin-top:16px">
+  <label for="resellerUid" style="display:block;font-weight:bold;margin:10px 0 5px">Reseller Firebase UID</label>
+  <input id="resellerUid" type="text" placeholder="Paste reseller Firebase UID" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px">
+  <label for="resellerCredit" style="display:block;font-weight:bold;margin:10px 0 5px">Initial Wallet Credit (₦)</label>
+  <input id="resellerCredit" type="number" min="0" step="0.01" value="0" placeholder="0" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px">
+  <label for="resellerMarkup" style="display:block;font-weight:bold;margin:10px 0 5px">Markup Percentage (%)</label>
+  <input id="resellerMarkup" type="number" min="0" max="100" step="0.1" value="5" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px">
+  <button class="green" id="approveResellerButton" style="margin-top:12px">Approve Reseller & Apply Wallet Credit</button>
+  <p id="resellerApprovalMessage" class="muted" aria-live="polite">No action taken yet.</p>
+ </div>
+</section>
+
+<section class="panel" id="dataPricingPanel">
+<div class="panel-heading"><h3>💰 Data Pricing Management</h3><button class="purple" id="refreshDataPricesButton">Refresh Plans</button></div>
+<p class="muted">Change retail selling prices here. Prices are saved to Firestore and apply to new purchases without redeploying Render.</p>
+<div class="toolbar"><select id="dataPriceNetworkFilter"><option value="ALL">All Networks</option><option value="MTN">MTN</option><option value="AIRTEL">Airtel</option><option value="GLO">Glo</option><option value="9MOBILE">9mobile</option></select><input type="search" id="dataPriceSearch" placeholder="Search plan size or ID..."></div>
+<p id="dataPricesMessage" class="muted">Loading plans...</p><div class="table-wrap"><table><thead><tr><th>Network</th><th>Plan</th><th>Validity / Type</th><th>Supplier Cost</th><th>Selling Price (₦)</th><th>Action</th></tr></thead><tbody id="dataPricesTable"></tbody></table></div>
+</section>
+
+<section class="panel" id="dataOrdersPanel"><div class="panel-heading"><h3><i class="fa-solid fa-database"></i> Data Orders — Review Required</h3><button class="purple" id="refreshDataOrdersButton">Refresh Orders</button></div><p id="dataOrdersMessage" class="muted">Loading data orders...</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Reference</th><th>User ID</th><th>Phone</th><th>Network</th><th>Plan</th><th>Selling Price</th><th>Provider Cost</th><th>Status</th><th>Action</th></tr></thead><tbody id="dataOrdersTable"></tbody></table></div><div id="dataOrderDetails" class="wallet-card hidden"><h3>Selected Data Order</h3><div id="dataOrderInfo"></div><div class="action-row"><button class="green" id="dataOrderDeliveredButton">Mark Delivered</button><button class="purple" id="dataOrderRefundButton">Refund Customer</button></div><p class="muted">Only use these controls after independently checking the provider's outcome. They do not retry or submit the purchase again.</p></div></section>
+<section class="panel" id="usersPanel"><section class="panel" id="airtimeOrdersPanel">
+<div class="panel-heading">
+<h3>📱 Airtime Orders — Review Required</h3>
+<button class="purple" id="refreshAirtimeOrdersButton">Refresh Airtime</button>
+</div>
+
+<p id="airtimeOrdersMessage" class="muted">Loading airtime orders...</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Reference</th>
+<th>User ID</th>
+<th>Phone</th>
+<th>Network</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="airtimeOrdersTable"></tbody>
+</table>
+</div>
+
+<div id="airtimeOrderDetails" class="wallet-card hidden">
+<h3>Selected Airtime Order</h3>
+<div id="airtimeOrderInfo"></div>
+
+<div class="action-row">
+<button class="green" id="airtimeOrderDeliveredButton">Mark Delivered</button>
+<button class="purple" id="airtimeOrderRefundButton">Refund Customer</button>
+</div>
+</div>
+</section><h3>Users Management</h3><div class="toolbar"><input type="search" id="searchInput" placeholder="Search name, email or user ID..."><button class="purple" id="refreshButton">Refresh</button></div><p id="usersMessage" class="muted">Loading users...</p><div class="table-wrap"><table><thead><tr><th>User ID</th><th>Full Name</th><th>Email</th><th>Status</th><th>Action</th></tr></thead><tbody id="usersTable"></tbody></table></div></section>
+<section class="details" id="userDetails"><h3>User Details</h3>
+<div class="detail-row"><span>Full Name</span><strong id="detailName">-</strong></div><div class="detail-row"><span>Email</span><strong id="detailEmail">-</strong></div><div class="detail-row"><span>Phone</span><strong id="detailPhone">-</strong></div><div class="detail-row"><span>User ID</span><strong id="detailId">-</strong></div><div class="detail-row"><span>Account Status</span><strong id="detailStatus">-</strong></div><div class="detail-row"><span>Registration Date</span><strong id="detailDate">-</strong></div>
+<h3 class="section-title">Wallet Management</h3><div class="wallet-card"><p>Available Wallet Balance</p><strong id="walletBalance">₦0.00</strong><p id="walletState">Checking wallet...</p></div><div class="action-row"><button class="purple" id="refreshWalletButton">Refresh Wallet</button></div><p id="walletMessage" class="muted"></p>
+<h3 class="section-title">Wallet Transactions & Profit</h3><p id="transactionMessage" class="muted">Loading transactions...</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Amount</th><th>Provider Cost</th><th>Profit</th><th>Status</th><th>Date</th></tr></thead><tbody id="transactionsTable"></tbody></table></div><button class="purple" id="closeDetails" style="margin-top:20px">Close Details</button></section>
+<p class="muted">WLWDATA Admin Panel</p>
+</main></section>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyD_QTscvAirVHCrGGnZnWudYt-ud0CA9-w",authDomain:"wlwdata-live.firebaseapp.com",projectId:"wlwdata-live",storageBucket:"wlwdata-live.firebasestorage.app",messagingSenderId:"134105081411",appId:"1:134105081411:web:231216d64424869e6416f6",measurementId:"G-1QX2TDS6VD"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),API_URL="https://wlwdataapp-backend-api.onrender.com";
+let allUsers=[],allTransactions=[],selectedUserId=null;const $=id=>document.getElementById(id);
+function showLogin(){$("loginSection").classList.remove("hidden");$("dashboardSection").classList.add("hidden")}
+function showDashboard(){$("loginSection").classList.add("hidden");$("dashboardSection").classList.remove("hidden")}
+function message(id,text){$(id).textContent=text}
+function naira(v){return "₦"+Number(v||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function getName(u){return u.fullname||u.fullName||u.name||u.Name||u["Full Name"]||"Not provided"}
+function getEmail(u){return u.email||u.Email||"Not provided"}
+function getPhone(u){return u.phone||u.Phone||u.mobile||u.Mobile||"Not provided"}
+function getUid(u){return String(u.uid||u.userId||u.id||"")}
+function formatDate(v){if(!v)return "Not available";let d;if(v._seconds)d=new Date(v._seconds*1000);else if(v.seconds)d=new Date(v.seconds*1000);else if(typeof v.toDate==="function")d=v.toDate();else d=new Date(v);return isNaN(d.getTime())?"Not available":d.toLocaleString("en-NG")}
+async function apiRequest(path,method="GET",body=null){const u=auth.currentUser;if(!u)throw new Error("Please login again.");const token=await u.getIdToken();const options={method,headers:{Authorization:"Bearer "+token}};if(body!==null){options.headers["Content-Type"]="application/json";options.body=typeof body==="string"?body:JSON.stringify(body)}const r=await fetch(API_URL+path,options);let data;try{data=await r.json()}catch{throw new Error("Server returned an invalid response.")}if(!r.ok||data.success===false)throw new Error(data.message||data.error||"Request failed");return data}
+let dataPricePlans=[];
+async function loadDataPrices(){const body=$("dataPricesTable");body.replaceChildren();message("dataPricesMessage","Loading Meledata plans...");try{const d=await apiRequest("/api/admin/data-prices");dataPricePlans=(d.networks||[]).flatMap(n=>(n.plans||[]).map(p=>({...p,networkName:n.name})));renderDataPrices()}catch(e){message("dataPricesMessage",e.message)}}
+function renderDataPrices(){const body=$("dataPricesTable");body.replaceChildren();const net=$("dataPriceNetworkFilter").value,q=$("dataPriceSearch").value.trim().toLowerCase();const list=dataPricePlans.filter(p=>(net==="ALL"||p.networkName===net)&&(`${p.size||p.planName||""} ${p.planId} ${p.type||""} ${p.validity||""}`).toLowerCase().includes(q));message("dataPricesMessage",`${list.length} plans shown. Edit a price and press Save Price.`);list.forEach(p=>{const tr=document.createElement("tr");[p.networkName,`${p.size||p.planId} (ID: ${p.planId})`,`${p.validity||""} ${p.type||""}`.trim(),naira(p.providerPrice)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});const priceTd=document.createElement("td"),input=document.createElement("input");input.type="number";input.min="1";input.step="0.01";input.value=Number(p.sellingPrice).toFixed(2);input.style.width="110px";priceTd.appendChild(input);tr.appendChild(priceTd);const actionTd=document.createElement("td"),btn=document.createElement("button");btn.className="purple";btn.textContent="Save Price";btn.addEventListener("click",async()=>{const price=Number(input.value);if(!Number.isFinite(price)||price<=0){alert("Enter a valid selling price.");return}btn.disabled=true;btn.textContent="Saving...";try{await apiRequest(`/api/admin/data-prices/${encodeURIComponent(p.networkId)}/${encodeURIComponent(p.planId)}`,"PUT",{sellingPriceNaira:price});p.sellingPrice=Math.round(price*100)/100;btn.textContent="Saved";message("dataPricesMessage",`Saved ${p.networkName} ${p.size||p.planId} price.`)}catch(e){btn.textContent="Save Price";alert(e.message)}finally{btn.disabled=false}});actionTd.appendChild(btn);tr.appendChild(actionTd);body.appendChild(tr)})}
+$("refreshDataPricesButton").addEventListener("click",loadDataPrices);$("dataPriceNetworkFilter").addEventListener("change",renderDataPrices);$("dataPriceSearch").addEventListener("input",renderDataPrices);
+function profitDisplay(tx){if(tx.profitNaira===null||tx.profitNaira===undefined)return "—";const n=Number(tx.profitNaira);return naira(n)}
+function profitClass(tx){if(tx.profitNaira===null||tx.profitNaira===undefined)return "";return Number(tx.profitNaira)<0?"loss":"profit"}
+function renderAllTransactions(list){const body=$("allTransactionsTable");body.replaceChildren();if(!list.length){message("allTransactionsMessage","No transactions found.");return}message("allTransactionsMessage",list.length+" transactions loaded (latest 300)");list.forEach(tx=>{const tr=document.createElement("tr");const vals=[formatDate(tx.createdAt),tx.reference||tx.id||"-",tx.uid||tx.userId||"-",tx.type||"-",naira(tx.amountNaira!==undefined?tx.amountNaira:Number(tx.amountKobo||0)/100),tx.providerCostNaira===null||tx.providerCostNaira===undefined?"—":naira(tx.providerCostNaira),profitDisplay(tx),tx.status||"-"];vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===6)td.className=profitClass(tx);tr.appendChild(td)});body.appendChild(tr)})}
+
+function updateRecentExtraMetrics(transactions){
+ const successful=transactions.filter(tx=>String(tx.status||'').toLowerCase()==='success');
+ const now=new Date();
+ const weekStart=new Date(now);weekStart.setDate(now.getDate()-6);weekStart.setHours(0,0,0,0); const yearStart=new Date(now.getFullYear(),0,1,0,0,0,0);
+ const txDate=tx=>{const v=tx.createdAt||tx.created_at||tx.timestamp||tx.date;if(!v)return null;if(v._seconds)return new Date(v._seconds*1000);if(v.seconds)return new Date(v.seconds*1000);const d=new Date(v);return Number.isNaN(d.getTime())?null:d};
+ const profitValue=tx=>tx.profitNaira!==null&&tx.profitNaira!==undefined&&Number.isFinite(Number(tx.profitNaira))?Number(tx.profitNaira):0;
+ const sumProfitSince=start=>successful.reduce((total,tx)=>{const d=txDate(tx);return d&&d>=start&&d<=now?total+profitValue(tx):total},0);
+ $('profitWeek').textContent=naira(sumProfitSince(weekStart));
+ $('profitYear').textContent=naira(sumProfitSince(yearStart));
+ const normalizedType=tx=>String(tx.type||tx.transactionType||tx.service||'').toLowerCase().replace(/[\s_-]+/g,'');
+ const airtime=successful.filter(tx=>{const t=normalizedType(tx);return t.includes('airtime')||t.includes('recharge')});
+ const transfers=successful.filter(tx=>normalizedType(tx).includes('transfer'));
+ const profit=tx=>{const v=tx.profitNaira;return v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):0};
+ const fee=tx=>{for(const v of [tx.transferFeeNaira,tx.feeNaira,tx.fee,tx.transferFee]){if(v!==null&&v!==undefined&&Number.isFinite(Number(v)))return Number(v)}return profit(tx)};
+ const sum=(items,fn)=>items.reduce((total,tx)=>total+fn(tx),0);
+ $('airtimeProfitRecent').textContent=naira(sum(airtime,profit));
+ $('transferFeesRecent').textContent=naira(sum(transfers,fee));
+}
+
+async function loadDashboard(){try{const d=await apiRequest("/api/admin/dashboard");$("totalUsers").textContent=d.totalUsers??0;$("profitToday").textContent=naira(d.totalProfitToday);$("profitMonth").textContent=naira(d.totalProfitThisMonth);$("totalTransactions").textContent=d.totalTransactions??0;allTransactions=Array.isArray(d.recentTransactions)?d.recentTransactions:[];renderAllTransactions(allTransactions);updateRecentExtraMetrics(allTransactions);await loadUsers();await loadReviewOrders();await loadAirtimeReviewOrders();await loadDataPrices()}catch(e){message("usersMessage",e.message);message("allTransactionsMessage",e.message)}}
+async function loadUsers(){$("usersTable").replaceChildren();message("usersMessage","Loading users...");try{const d=await apiRequest("/api/admin/users");allUsers=Array.isArray(d.users)?d.users:[];renderUsers(allUsers);message("usersMessage",allUsers.length+" users loaded")}catch(e){message("usersMessage",e.message)}}
+function renderUsers(users){const body=$("usersTable");body.replaceChildren();if(!users.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No users found.";tr.appendChild(td);body.appendChild(tr);return}users.forEach(u=>{const tr=document.createElement("tr"),uid=getUid(u);[uid||"-",getName(u),getEmail(u),u.status||u.accountStatus||"active"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});const td=document.createElement("td"),b=document.createElement("button");b.className="purple";b.textContent="View";b.disabled=!uid;b.addEventListener("click",()=>loadUserDetails(uid));td.appendChild(b);tr.appendChild(td);body.appendChild(tr)})}
+async function loadUserDetails(uid){if(!uid){message("usersMessage","User ID is missing.");return}selectedUserId=uid;$("userDetails").style.display="block";$("userDetails").scrollIntoView({behavior:"smooth"});message("walletMessage","");message("transactionMessage","Loading transactions...");$("transactionsTable").replaceChildren();$("walletBalance").textContent="Loading...";$("walletState").textContent="Checking wallet...";["detailName","detailEmail","detailPhone","detailStatus","detailDate"].forEach(id=>$(id).textContent="Loading...");$("detailId").textContent=uid;try{const d=await apiRequest("/api/admin/users/"+encodeURIComponent(uid)),u=d.user||{};$("detailName").textContent=getName(u);$("detailEmail").textContent=getEmail(u);$("detailPhone").textContent=getPhone(u);$("detailId").textContent=u.uid||u.userId||uid;$("detailStatus").textContent=u.status||u.accountStatus||"active";$("detailDate").textContent=formatDate(u.createdAt||u.registrationDate||u.created_at);await loadWallet();await loadTransactions()}catch(e){message("walletMessage",e.message);$("walletBalance").textContent="Unavailable";$("walletState").textContent="Could not load user wallet."}}
+async function loadWallet(){if(!selectedUserId)return;try{const d=await apiRequest("/api/admin/users/"+encodeURIComponent(selectedUserId)+"/wallet");if(d.balanceKobo!==undefined)$("walletBalance").textContent=naira(Number(d.balanceKobo)/100);else if(d.walletBalanceKobo!==undefined)$("walletBalance").textContent=naira(Number(d.walletBalanceKobo)/100);else if(d.balance!==undefined)$("walletBalance").textContent=naira(d.balance);else if(d.wallet?.balanceKobo!==undefined)$("walletBalance").textContent=naira(Number(d.wallet.balanceKobo)/100);else throw new Error("Wallet balance was not returned by the server.");$("walletState").textContent="Wallet connected · NGN";message("walletMessage","")}catch(e){$("walletBalance").textContent="Unavailable";$("walletState").textContent="Could not load wallet.";message("walletMessage",e.message)}}
+async function loadTransactions(){if(!selectedUserId)return;$("transactionsTable").replaceChildren();message("transactionMessage","Loading transactions...");try{const d=await apiRequest("/api/admin/users/"+encodeURIComponent(selectedUserId)+"/wallet/transactions"),txs=Array.isArray(d.transactions)?d.transactions:[];if(!txs.length){message("transactionMessage","No wallet transactions yet.");return}message("transactionMessage",txs.length+" transactions loaded");txs.forEach(tx=>{const tr=document.createElement("tr"),amount=tx.amountNaira!==undefined?Number(tx.amountNaira):Number(tx.amountKobo||0)/100;[tx.reference||tx.transactionId||tx.id||"-",tx.type||"-",naira(amount),tx.providerCostNaira===null||tx.providerCostNaira===undefined?"—":naira(tx.providerCostNaira),profitDisplay(tx),tx.status||"-",formatDate(tx.createdAt)].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===4)td.className=profitClass(tx);tr.appendChild(td)});$("transactionsTable").appendChild(tr)})}catch(e){message("transactionMessage",e.message)}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="Please wait...";message("loginMessage","");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);const t=await auth.currentUser.getIdTokenResult(true);if(t.claims.admin!==true){await signOut(auth);throw new Error("Access denied. This account is not an administrator.")}showDashboard();await loadDashboard()}catch(e){message("loginMessage",e.message)}finally{$("loginButton").disabled=false;$("loginButton").textContent="Login"}});
+$("logoutButton").addEventListener("click",async()=>{await signOut(auth);showLogin()});$("refreshButton").addEventListener("click",loadDashboard);$("refreshTransactionsButton").addEventListener("click",loadDashboard);$("searchInput").addEventListener("input",()=>{const q=$("searchInput").value.toLowerCase().trim();renderUsers(allUsers.filter(u=>getName(u).toLowerCase().includes(q)||getEmail(u).toLowerCase().includes(q)||getUid(u).toLowerCase().includes(q)))});$("transactionSearch").addEventListener("input",()=>{const q=$("transactionSearch").value.toLowerCase().trim();renderAllTransactions(allTransactions.filter(t=>[t.reference,t.id,t.uid,t.userId,t.type,t.phone,t.network].some(v=>String(v||"").toLowerCase().includes(q))))});$("refreshWalletButton").addEventListener("click",async()=>{await loadWallet();await loadTransactions()});$("closeDetails").addEventListener("click",()=>{$("userDetails").style.display="none"});
+onAuthStateChanged(auth,async u=>{if(!u){showLogin();return}try{const t=await u.getIdTokenResult(true);if(t.claims.admin!==true){await signOut(auth);showLogin();message("loginMessage","Access denied. This account is not an administrator.");return}showDashboard();await loadDashboard()}catch(e){showLogin();message("loginMessage",e.message)}});
+
+/* New sidebar/welcome shell, preserving the existing dashboard functions */
+function setupModernShell(){
+ const section=document.getElementById('dashboardSection');
+ if(section.dataset.modernReady==='1')return;
+ section.dataset.modernReady='1';
+ const header=section.querySelector(':scope > header');
+ const main=section.querySelector(':scope > main.container');
+ if(!header||!main)return;
+ const shell=document.createElement('div');shell.className='dash-shell';
+ const sidebar=document.createElement('aside');sidebar.className='dash-sidebar';
+ sidebar.innerHTML='<div class="dash-brand"><div class="cloud"><i class="fa-solid fa-cloud"></i></div><h2>WLWDATA</h2><p>Store • Manage • Grow</p></div><nav class="dash-nav"><button class="active" data-target="overview"><i class="fa-solid fa-house"></i>Dashboard</button><button data-target="usersPanel"><i class="fa-solid fa-users"></i>Users</button><button data-target="dataOrdersPanel"><i class="fa-solid fa-database"></i>Data Manager</button><button data-target="airtimeOrdersPanel"><i class="fa-solid fa-mobile-screen"></i>Airtime Orders</button><button data-target="dataPricingPanel"><i class="fa-solid fa-tags"></i>Data Prices</button><button data-target="transactionsPanel"><i class="fa-solid fa-chart-column"></i>Analytics</button><button data-target="resellerApprovalPanel"><i class="fa-solid fa-handshake"></i>Reseller Approval</button><button data-target="userDetails"><i class="fa-solid fa-shield-halved"></i>Wallet & Security</button></nav>';
+ const mainWrap=document.createElement('div');mainWrap.className='dash-main';
+ const welcome=document.createElement('div');welcome.className='welcome-modern';welcome.innerHTML='<h2>Welcome to WLWDATA 👑</h2><p>Manage your data, grow your business, achieve more.</p>';
+ main.insertBefore(welcome,main.firstChild);
+ mainWrap.appendChild(header);mainWrap.appendChild(main);shell.appendChild(sidebar);shell.appendChild(mainWrap);section.appendChild(shell);
+ sidebar.querySelectorAll('[data-target]').forEach(btn=>btn.addEventListener('click',()=>{sidebar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const target=document.getElementById(btn.dataset.target);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}));
+}
+const oldShowDashboard=showDashboard;
+showDashboard=function(){oldShowDashboard();setupModernShell();};
+
+
+/* Reseller approval — live admin endpoint */
+$('approveResellerButton').addEventListener('click', async () => {
+ const uid=$('resellerUid').value.trim();
+ const creditNaira=Number($('resellerCredit').value||0);
+ const markupPercent=Number($('resellerMarkup').value||0);
+ if(!uid){message('resellerApprovalMessage','Please enter the reseller Firebase UID.');return;}
+ if(!Number.isFinite(creditNaira)||creditNaira<0){message('resellerApprovalMessage','Wallet credit must be a valid non-negative amount.');return;}
+ if(!Number.isFinite(markupPercent)||markupPercent<0||markupPercent>100){message('resellerApprovalMessage','Markup must be between 0 and 100.');return;}
+ if(!confirm('Approve reseller '+uid+'?\nInitial wallet credit: '+naira(creditNaira)+'\nMarkup: '+markupPercent+'%\n\nThis action will affect the LIVE reseller account.'))return;
+ const btn=$('approveResellerButton');btn.disabled=true;btn.textContent='Approving...';message('resellerApprovalMessage','Sending live approval request...');
+ try{
+  const result=await apiRequest('/api/admin/resellers/'+encodeURIComponent(uid)+'/approve','POST',{creditNaira,markupPercent});
+  message('resellerApprovalMessage',result.message||('Reseller '+uid+' approved successfully.'));
+  btn.textContent='Approved';
+ }catch(e){message('resellerApprovalMessage','Approval failed: '+e.message);btn.textContent='Approve Reseller & Apply Wallet Credit';}
+ finally{btn.disabled=false;}
+});
+
+/* Data Orders review interface */
+let reviewOrders=[],activeReviewOrder=null;
+function orderAmount(o){if(o.amountNaira!=null)return Number(o.amountNaira);if(o.amountKobo!=null)return Number(o.amountKobo)/100;if(o.amount!=null)return Number(o.amount);return null;}
+function orderRef(o){return String(o.reference||o.orderReference||o.id||o.transactionId||'');}
+function renderReviewOrders(){const tbody=$('dataOrdersTable');tbody.replaceChildren();if(!reviewOrders.length){message('dataOrdersMessage','No orders requiring admin review.');return;}message('dataOrdersMessage',reviewOrders.length+' order(s) requiring review.');reviewOrders.forEach((o,i)=>{const tr=document.createElement('tr');const providerCost=o.providerCostNaira??o.providerPrice;const vals=[formatDate(o.createdAt||o.created_at),orderRef(o),o.uid||o.userId||o.user_id||'—',o.phone||o.mobile_number||o.mobileNumber||'—',o.network||'—',o.planName||o.plan||o.planId||'—',orderAmount(o)==null?'—':naira(orderAmount(o)),providerCost==null?'—':naira(providerCost),o.status||'review_required'];vals.forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td)});const td=document.createElement('td'),btn=document.createElement('button');btn.className='purple';btn.textContent='View';btn.addEventListener('click',()=>showReviewOrder(o));td.appendChild(btn);tr.appendChild(td);tbody.appendChild(tr);});}
+async function loadReviewOrders(){message('dataOrdersMessage','Loading orders...');$('dataOrdersTable').replaceChildren();try{const d=await apiRequest('/api/admin/data-orders/review');reviewOrders=d.orders||d.dataOrders||d.transactions||[];renderReviewOrders();}catch(e){message('dataOrdersMessage','Could not load Data Orders: '+e.message);}}
+function showReviewOrder(o){activeReviewOrder=o;$('dataOrderDetails').classList.remove('hidden');const ref=orderRef(o);const info=$('dataOrderInfo');info.replaceChildren();const pairs=[['Reference',ref],['Customer UID',o.uid||o.userId||o.user_id||'—'],['Phone',o.phone||o.mobile_number||o.mobileNumber||'—'],['Network',o.network||'—'],['Plan',o.planName||o.plan||o.planId||'—'],['Selling Price',orderAmount(o)==null?'—':naira(orderAmount(o))],['Provider Cost',(o.providerCostNaira??o.providerPrice)==null?'—':naira(o.providerCostNaira??o.providerPrice)],['Status',o.status||'review_required'],['Date',formatDate(o.createdAt||o.created_at)]];pairs.forEach(([label,value])=>{const p=document.createElement('p');p.style.margin='7px 0';const b=document.createElement('b');b.textContent=label+': ';p.appendChild(b);p.appendChild(document.createTextNode(String(value)));info.appendChild(p);});}
+async function reconcileReviewOrder(action){if(!activeReviewOrder)return;const ref=orderRef(activeReviewOrder);if(!ref){message('dataOrdersMessage','Order reference missing.');return;}const verifyText=action==='success'?'Confirm you checked with the data supplier and verified delivery.':'Confirm you checked with the data supplier and verified the data was not delivered.';if(!confirm(verifyText+'\n\nProceed with '+(action==='success'?'Mark Delivered':'Refund Customer')+'?'))return;try{await apiRequest('/api/admin/data-orders/'+encodeURIComponent(ref)+'/reconcile','POST',JSON.stringify({action,providerConfirmed:true}));message('dataOrdersMessage','Reconciliation completed for '+ref);activeReviewOrder=null;$('dataOrderDetails').classList.add('hidden');await loadReviewOrders();await loadDashboard();}catch(e){message('dataOrdersMessage','Reconciliation failed: '+e.message);}}
+$('refreshDataOrdersButton').addEventListener('click',loadReviewOrders);
+$('dataOrderDeliveredButton').addEventListener('click',()=>reconcileReviewOrder('success'));
+$('dataOrderRefundButton').addEventListener('click',()=>reconcileReviewOrder('refund'));
+
+
+/* Airtime Orders — review loader, display, and safe admin reconciliation */
+let airtimeReviewOrders=[],activeAirtimeReviewOrder=null;
+function airtimeOrderAmount(o){if(o.amountNaira!=null)return Number(o.amountNaira);if(o.amountKobo!=null)return Number(o.amountKobo)/100;if(o.amount!=null)return Number(o.amount);return null;}
+function airtimeOrderReference(o){return String(o.reference||o.orderReference||o.id||o.transactionId||'').trim();}
+function renderAirtimeReviewOrders(){
+ const tbody=$('airtimeOrdersTable');tbody.replaceChildren();
+ if(!airtimeReviewOrders.length){message('airtimeOrdersMessage','No airtime orders requiring review.');return;}
+ message('airtimeOrdersMessage',airtimeReviewOrders.length+' airtime order(s) requiring review.');
+ airtimeReviewOrders.forEach(o=>{
+  const tr=document.createElement('tr');
+  const amount=airtimeOrderAmount(o);
+  const vals=[formatDate(o.createdAt||o.created_at),airtimeOrderReference(o),o.uid||o.userId||o.user_id||'—',o.phone||o.mobile_number||o.mobileNumber||'—',o.network||'—',amount==null?'—':naira(amount),o.status||'review_required'];
+  vals.forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+  const td=document.createElement('td'),btn=document.createElement('button');btn.className='purple';btn.textContent='View';btn.addEventListener('click',()=>showAirtimeReviewOrder(o));td.appendChild(btn);tr.appendChild(td);tbody.appendChild(tr);
+ });
+}
+async function loadAirtimeReviewOrders(){
+ message('airtimeOrdersMessage','Loading airtime orders...');$('airtimeOrdersTable').replaceChildren();
+ try{const d=await apiRequest('/api/admin/airtime-orders/review');airtimeReviewOrders=Array.isArray(d.orders)?d.orders:(Array.isArray(d.airtimeOrders)?d.airtimeOrders:(Array.isArray(d.transactions)?d.transactions:[]));renderAirtimeReviewOrders();}
+ catch(e){airtimeReviewOrders=[];message('airtimeOrdersMessage','Could not load Airtime Orders: '+e.message);}
+}
+function showAirtimeReviewOrder(o){
+ activeAirtimeReviewOrder=o;$('airtimeOrderDetails').classList.remove('hidden');
+ const ref=airtimeOrderReference(o),info=$('airtimeOrderInfo');info.replaceChildren();
+ const amount=airtimeOrderAmount(o);
+ const pairs=[['Reference',ref],['Customer UID',o.uid||o.userId||o.user_id||'—'],['Phone',o.phone||o.mobile_number||o.mobileNumber||'—'],['Network',o.network||'—'],['Amount',amount==null?'—':naira(amount)],['Status',o.status||'review_required'],['Date',formatDate(o.createdAt||o.created_at)]];
+ pairs.forEach(([label,value])=>{const p=document.createElement('p');p.style.margin='7px 0';const b=document.createElement('b');b.textContent=label+': ';p.appendChild(b);p.appendChild(document.createTextNode(String(value)));info.appendChild(p);});
+}
+async function reconcileAirtimeReviewOrder(action){
+ if(!activeAirtimeReviewOrder)return;const ref=airtimeOrderReference(activeAirtimeReviewOrder);
+ if(!ref){message('airtimeOrdersMessage','Airtime order reference is missing.');return;}
+ const promptText=action==='success'?'Confirm you checked with MeleData and verified airtime delivery.':'Confirm you checked with MeleData and verified airtime was not delivered.';
+ if(!confirm(promptText+'\n\nProceed with '+(action==='success'?'Mark Delivered':'Refund Customer')+'?'))return;
+ try{await apiRequest('/api/admin/airtime-orders/'+encodeURIComponent(ref)+'/reconcile','POST',{action,providerConfirmed:true});message('airtimeOrdersMessage','Airtime order '+ref+' reconciled as '+(action==='success'?'successful':'refunded')+'.');activeAirtimeReviewOrder=null;$('airtimeOrderDetails').classList.add('hidden');await loadAirtimeReviewOrders();await loadDashboard();}
+ catch(e){message('airtimeOrdersMessage','Airtime reconciliation failed: '+e.message);}
+}
+$('refreshAirtimeOrdersButton').addEventListener('click',loadAirtimeReviewOrders);
+$('airtimeOrderDeliveredButton').addEventListener('click',()=>reconcileAirtimeReviewOrder('success'));
+$('airtimeOrderRefundButton').addEventListener('click',()=>reconcileAirtimeReviewOrder('refund'));
+
+</script>
+</body></html>
