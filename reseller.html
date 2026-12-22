@@ -38,7 +38,127 @@ function getApiKey(){return sessionStorage.getItem(keyStore)||''}
 async function resellerApi(path,method='GET',body=null){const key=getApiKey();if(!key)throw Error('Saka cikakken Reseller API Key da admin ya baka.');const opt={method,headers:{'x-api-key':key}};if(body!==null){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}const res=await fetch(API+path,opt);let data;try{data=await res.json()}catch{throw Error('Server returned invalid response.')}if(!res.ok||data.success===false)throw Error(data.message||'Reseller API request failed');return data}
 function fillSelect(el,items,placeholder){el.replaceChildren();const first=document.createElement('option');first.value='';first.textContent=placeholder;el.appendChild(first);items.forEach(item=>{const o=document.createElement('option');o.value=String(item.id);o.textContent=item.name;el.appendChild(o)})}
 function showKeyMessage(msg,cls=''){const el=$('keyMessage');el.textContent=msg;el.className='message '+cls}
-async function loadResellerCatalog(){if(!getApiKey()){showKeyMessage('Saka API Key domin a loda Data da Airtime.');return}showKeyMessage('Ana duba API Key da loda services...');try{const [d,a]=await Promise.all([resellerApi('/api/reseller/v1/data/plans'),resellerApi('/api/reseller/v1/airtime/networks')]);resellerPlans=d.networks||[];resellerNetworks=a.networks||[];fillSelect($('dataNetwork'),resellerPlans,'Choose network');fillSelect($('airNetwork'),resellerNetworks,'Choose network');$('dataPlan').innerHTML='<option value="">Choose network first</option>';showKeyMessage('API Key ya yi aiki. Data da Airtime sun loda.','successmsg')}catch(e){showKeyMessage(e.message,'errormsg')}}
+function getList(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.networks)) return data.networks;
+  if (Array.isArray(data?.data?.networks)) return data.data.networks;
+  if (Array.isArray(data?.plans)) return data.plans;
+  if (Array.isArray(data?.data?.plans)) return data.data.plans;
+  if (Array.isArray(data?.data)) return data.data;
+
+  if (data?.catalog && typeof data.catalog === 'object') {
+    return Object.entries(data.catalog).map(([name, value]) => ({
+      name,
+      ...value
+    }));
+  }
+
+  return [];
+}
+
+function normalizeNetwork(item) {
+  return {
+    id: item.id ?? item.networkId ?? item.network_id ??
+        item.network?.id ?? item.network,
+    name: item.name ?? item.network_name ??
+          item.network?.name ?? item.network
+  };
+}
+
+function normalizePlan(item) {
+  return {
+    id: item.planId ?? item.plan_id ?? item.id ?? item.plan_code,
+    name: item.name ?? item.plan_name ?? item.data_size ?? 'Data Plan',
+    validity: item.validity ?? '',
+    price: item.price ?? item.sellingPrice ?? item.amount ?? 0,
+    network: item.network_id ?? item.networkId ??
+             item.network?.id ?? item.network
+  };
+}
+
+async function loadResellerCatalog() {
+  if (!getApiKey()) {
+    showKeyMessage('Saka API Key domin a loda Data da Airtime.');
+    return;
+  }
+
+  showKeyMessage('Ana loda Network da Data Plans...');
+
+  try {
+    const [d, a] = await Promise.all([
+      resellerApi('/api/reseller/v1/data/plans'),
+      resellerApi('/api/reseller/v1/airtime/networks')
+    ]);
+
+    const rawPlans = getList(d);
+    const rawNetworks = getList(a).length
+      ? getList(a)
+      : getList(d);
+
+    resellerPlans = rawNetworks.map(n => ({
+      ...normalizeNetwork(n),
+      plans: Array.isArray(n.plans)
+        ? n.plans.map(normalizePlan)
+        : rawPlans
+            .filter(p => {
+              const pn = p.network_id ?? p.networkId ??
+                         p.network?.id ?? p.network;
+              return String(pn) === String(
+                n.id ?? n.networkId ?? n.network_id ??
+                n.network?.id ?? n.network
+              );
+            })
+            .map(normalizePlan)
+    }));
+
+    resellerNetworks = rawNetworks.map(normalizeNetwork);
+
+    fillSelect($('dataNetwork'), resellerPlans, 'Choose network');
+    fillSelect($('airNetwork'), resellerNetworks, 'Choose network');
+
+    $('dataPlan').innerHTML =
+      '<option value="">Choose network first</option>';
+
+    if (!resellerPlans.length || !resellerNetworks.length) {
+      showKeyMessage(
+        'API Key ya amsa, amma tsarin bayanan Network bai dace ba. Ana buƙatar duba response.',
+        'errormsg'
+      );
+      return;
+    }
+
+    showKeyMessage('An loda Network da Plans.', 'successmsg');
+
+  } catch (e) {
+    showKeyMessage('Matsalar loda Network/Plans: ' + e.message, 'errormsg');
+  }
+}
+
+function updatePlans() {
+  const network = resellerPlans.find(
+    n => String(n.id) === String($('dataNetwork').value)
+  );
+
+  const plans = network?.plans || [];
+
+  $('dataPlan').replaceChildren();
+
+  const first = document.createElement('option');
+  first.value = '';
+  first.textContent = plans.length
+    ? 'Choose data plan'
+    : 'No plans available';
+
+  $('dataPlan').appendChild(first);
+
+  plans.forEach(p => {
+    const o = document.createElement('option');
+    o.value = String(p.id);
+    o.textContent =
+      `${p.name} ${p.validity} · ${naira(p.price)}`;
+    $('dataPlan').appendChild(o);
+  });
+}
 function updatePlans(){const network=resellerPlans.find(n=>String(n.id)===$('dataNetwork').value);const plans=network?.plans||[];$('dataPlan').replaceChildren();const first=document.createElement('option');first.value='';first.textContent=plans.length?'Choose data plan':'No plans available';$('dataPlan').appendChild(first);plans.forEach(p=>{const o=document.createElement('option');o.value=String(p.planId??p.id);o.textContent=`${p.name||'Data'} ${p.validity||''} · ${naira(p.price)}`;o.dataset.name=p.name||'';o.dataset.price=p.price||0;$('dataPlan').appendChild(o)})}
 function validPhone(v){return /^0[789][01]\d{8}$/.test(String(v||'').trim())}
 async function buyResellerData(){const network=$('dataNetwork').value,planId=$('dataPlan').value,phone=$('dataPhone').value.trim();if(!network||!planId||!validPhone(phone)){ $('dataMessage').textContent='Zaɓi network da plan, sannan ka saka ingantaccen lambar waya.';return}const plan=$('dataPlan').selectedOptions[0];if(!confirm(`Ka tabbatar kana son sayen ${plan.textContent} zuwa ${phone}? Za a cire kuɗi daga Reseller Wallet.`))return;const b=$('buyDataBtn');b.disabled=true;$('dataMessage').textContent='Ana aika Data order...';try{const d=await resellerApi('/api/reseller/v1/data/purchase','POST',{networkId:network,planId,phone});$('dataMessage').textContent=(d.message||'An karɓi order.')+' Reference: '+(d.reference||'—');if(d.status==='review_required')$('dataMessage').textContent+=' Kada ka sake tura order.';await load()}catch(e){$('dataMessage').textContent=e.message}finally{b.disabled=false}}
