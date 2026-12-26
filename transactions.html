@@ -138,7 +138,8 @@ function getTitle(tx){
   admin_credit:"Admin Wallet Credit",
   admin_debit:"Admin Wallet Debit",
   wallet_credit:"Wallet Credit",
-  wallet_debit:"Wallet Debit"
+  wallet_debit:"Wallet Debit",
+  wallet_transfer:"Wallet Transfer"
  };
  if(titles[type]) return titles[type];
  return type.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
@@ -188,6 +189,9 @@ function renderTransactions(){
   if(tx.planName) info.push("Plan: "+tx.planName);
   if(tx.phone) info.push("Phone: "+tx.phone);
   if(tx.airtimeType) info.push("Type: "+tx.airtimeType);
+  if(tx.direction==="debit" && tx.recipientPhone) info.push("To: "+tx.recipientPhone);
+  if(tx.direction==="credit" && tx.senderPhone) info.push("From: "+tx.senderPhone);
+  if(tx.recipientName && tx.direction==="debit") info.push("Recipient: "+tx.recipientName);
   info.push("Reference: "+(tx.reference||tx.id||"—"));
   info.push("Date: "+formatDate(tx.createdAt||tx.updatedAt||tx.created_at));
   details.textContent=info.join(" · ");
@@ -236,8 +240,11 @@ async function loadTransactions(){
   transactions=Array.isArray(result.transactions)?result.transactions:[];
   transactions.sort((a,b)=>timestampMillis(b.createdAt||b.updatedAt)-timestampMillis(a.createdAt||a.updatedAt));
 
-  totalEl.textContent=String(result.total??transactions.length);
-  successfulEl.textContent=String(transactions.filter(tx=>getStatus(tx)==="success").length);
+  totalEl.textContent=String(result.totalTransactions ?? result.total ?? transactions.length);
+  successfulEl.textContent=String(
+   result.successfulTransactions ??
+   transactions.filter(tx=>getStatus(tx)==="success").length
+  );
   statusEl.textContent="";
   renderTransactions();
  }catch(error){
