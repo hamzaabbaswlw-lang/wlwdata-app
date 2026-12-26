@@ -72,7 +72,7 @@ button:disabled{opacity:.6;cursor:wait}
 </div>
 
 <script type="module">
-import {auth, findUserByPhone, normalizeNigeriaPhone} from "./firebase.js";
+import {auth, normalizeNigeriaPhone} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const API = "https://wlwdataapp-backend-api.onrender.com";
@@ -105,7 +105,11 @@ async function loadBalance(){
     if(!response.ok || data.success !== true){
       throw new Error(data.message || "Could not load wallet balance.");
     }
-    currentBalance = Number(data.walletBalanceKobo || 0) / 100;
+    const balanceKobo = Number(data.walletBalanceKobo);
+    if (!Number.isFinite(balanceKobo) || balanceKobo < 0) {
+      throw new Error("Wallet balance response is invalid. Please contact support.");
+    }
+    currentBalance = balanceKobo / 100;
     balanceEl.textContent = money(currentBalance);
   }catch(error){
     balanceEl.textContent = "Unavailable";
@@ -165,9 +169,8 @@ form.addEventListener("submit", async event => {
   message("Submitting transfer securely...", "info");
 
   try{
-    const recipientProfile = await findUserByPhone(recipientPhone);
-    if (!recipientProfile || !recipientProfile.uid) throw new Error("No WLWDATA account found for that phone number.");
-    if (recipientProfile.uid === currentUser.uid) throw new Error("You cannot transfer money to your own account.");
+    // The backend resolves the recipient securely from this phone number.
+    // Do not send a client-supplied recipient UID.
     const token = await currentUser.getIdToken(true);
     const response = await fetch(API + "/api/wallet/transfer", {
       method:"POST",
@@ -176,7 +179,7 @@ form.addEventListener("submit", async event => {
         Authorization:"Bearer " + token
       },
       body:JSON.stringify({
-        recipientUid: recipientProfile.uid,
+        recipientPhone,
         amount,
         transactionPin
       })
