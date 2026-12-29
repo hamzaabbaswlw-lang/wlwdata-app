@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,18 +24,11 @@ body {
   padding-bottom: 85px;
 }
 
-/* SPLASH SCREEN */
-
 #wlwdata-splash {
   position: fixed;
   inset: 0;
   z-index: 999999;
-  background: linear-gradient(
-    145deg,
-    #5420b8,
-    #32106f,
-    #19083d
-  );
+  background: linear-gradient(145deg,#5420b8,#32106f,#19083d);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,8 +83,6 @@ body {
   from { transform: scale(.95); }
   to { transform: scale(1.04); }
 }
-
-/* HEADER */
 
 header {
   background: #5420b8;
@@ -162,8 +152,6 @@ header {
   overflow-wrap: anywhere;
 }
 
-/* MAIN */
-
 main {
   width: 100%;
   max-width: 650px;
@@ -215,222 +203,6 @@ main {
   font-size: 18px;
   margin: 28px 0 15px;
 }
-</style>
-</head>
-
-<body>
-
-<!-- WLWDATA SPLASH -->
-<div id="wlwdata-splash">
-  <div class="splash-logo">
-    <img src="/icons/icon-512.png" alt="WLWDATA">
-  </div>
-  <h1>WLWDATA</h1>
-  <p>Digital Services Platform</p>
-  <div class="splash-loader"></div>
-</div>
-
-<!-- LOGIN CHECK -->
-<div id="lockMessage">
-  <div style="font-size:35px">🔐</div>
-  <p style="margin-top:10px">
-    Checking your WLWDATA login...
-  </p>
-  <p style="font-size:12px;font-weight:normal;margin-top:8px">
-    Please wait while your account loads.
-  </p>
-</div>
-
-<div id="dashboardContent">
-
-<header>
-  <div class="topbar">
-    <div class="brand">WLW<span>DATA</span></div>
-
-    <div class="top-actions">
-      <a class="notification-top"
-         href="notifications.html"
-         aria-label="Notifications">
-        🔔
-        <span class="badge-count"
-              id="topNotificationCount"
-              hidden>0</span>
-      </a>
-
-      <a class="settings-top"
-         href="settings.html"
-         aria-label="Settings">⚙️</a>
-
-      <button class="logout" id="logoutButton">
-        Logout
-      </button>
-    </div>
-  </div>
-
-  <div class="welcome">
-    <p>Welcome back,</p>
-    <h1 id="customerName">Loading account...</h1>
-  </div>
-</header>
-
-<main>
-
-  <section class="wallet">
-    <p class="wallet-label">Wallet Balance</p>
-
-    <div class="balance-row">
-      <h2 class="balance" id="walletBalance">
-        Loading...
-      </h2>
-
-      <a class="add-money" href="addmoney.html">
-        + Add Money
-      </a>
-    </div>
-  </section>
-
-  <div id="pageMessage" role="status"></div>
-
-  <h2 class="section-title">Our Services</h2>
-
-  <section class="services">
-    <a class="service" href="data.html">
-      <span class="icon">📶</span>
-      <span>Buy Data</span>
-    </a>
-
-    <a class="service" href="airtime.html">
-      <span class="icon">📱</span>
-      <span>Buy Airtime</span>
-    </a>
-
-    <a class="service" href="electricity.html">
-      <span class="icon">💡</span>
-      <span>Electricity</span>
-    </a>
-
-    <a class="service" href="cable.html">
-      <span class="icon">📺</span>
-      <span>Cable TV</span>
-    </a>
-
-    <a class="service" href="exam.html">
-      <span class="icon">🎓</span>
-      <span>Exam PIN</span>
-    </a>
-
-    <a class="service" href="transactions.html">
-      <span class="icon">🧾</span>
-      <span>Transactions</span>
-    </a>
-  </section>
-
-  <h2 class="section-title">Quick Actions</h2>
-
-  <section class="quick-links">
-    <a class="quick-link" href="addmoney.html">
-      💳 Wallet & Funding
-    </a>
-
-    <a class="quick-link" href="transfer.html">
-      🔁 Transfer Money
-    </a>
-
-    <a class="quick-link" href="profile.html">
-      👤 My Profile
-    </a>
-
-    <a class="quick-link" href="settings.html">
-      ⚙️ Account Settings
-    </a>
-
-    <a class="quick-link" href="transactions.html">
-      🧾 Transaction History
-    </a>
-
-    <a class="quick-link" href="notifications.html">
-      🔔 Notifications
-      <span class="badge-count"
-            id="quickNotificationCount"
-            hidden>0</span>
-    </a>
-  </section>
-
-  <h2 class="section-title">More Services</h2>
-
-  <section class="more-services">
-
-    <a class="more-service" href="referral.html">
-      <span class="more-icon">👥</span>
-      <span class="more-info">
-        <strong>Refer & Earn</strong>
-        <small>Invite friends and earn rewards</small>
-      </span>
-    </a>
-
-    <a class="more-service" href="support.html">
-      <span class="more-icon">🎧</span>
-      <span class="more-info">
-        <strong>Help & Support</strong>
-        <small>Get assistance with your account</small>
-      </span>
-    </a>
-
-  </section>
-
-  <a class="download-app"
-     id="downloadAppButton"
-     href="#"
-     hidden>
-    <span>📥</span>
-    <span>Download WLWDATA APK</span>
-  </a>
-
-  <a class="whatsapp-group"
-     href="https://chat.whatsapp.com/Jk9R4tgo0zVAmTZ1d9E2aW?s=cl&amp;p=a&amp;iam=2"
-     target="_blank"
-     rel="noopener noreferrer">
-    <span style="font-size:22px">💬</span>
-    <span>Join Our WhatsApp Group</span>
-  </a>
-
-  <p class="status">
-    WLWDATA — Digital Services Platform<br>
-    Your wallet balance is securely loaded from your account.
-  </p>
-
-</main>
-
-<nav class="bottom-nav">
-  <a href="index.html">
-    <span>🏠</span>Home
-  </a>
-
-  <a href="data.html">
-    <span>📶</span>Data
-  </a>
-
-  <a href="addmoney.html">
-    <span>💳</span>Wallet
-  </a>
-
-  <a href="transactions.html">
-    <span>🧾</span>History
-  </a>
-
-  <a href="notifications.html">
-    <span>🔔</span>Alerts
-  </a>
-
-  <a href="settings.html">
-    <span>⚙️</span>Settings
-  </a>
-</nav>
-
-</div>
-
-<style>
-/* SERVICES */
 
 .services {
   display: grid;
@@ -554,8 +326,6 @@ main {
   transform: scale(.98);
 }
 
-/* WHATSAPP AND DOWNLOAD */
-
 .whatsapp-group {
   display: flex;
   align-items: center;
@@ -585,6 +355,11 @@ main {
   font-size: 14px;
   font-weight: bold;
   margin-top: 13px;
+  box-shadow: 0 4px 15px rgba(84,32,184,.18);
+}
+
+.download-app:active {
+  transform: scale(.98);
 }
 
 .status {
@@ -594,8 +369,6 @@ main {
   text-align: center;
   line-height: 1.6;
 }
-
-/* BOTTOM NAVIGATION */
 
 .bottom-nav {
   position: fixed;
@@ -623,8 +396,6 @@ main {
   font-size: 19px;
   margin-bottom: 4px;
 }
-
-/* MESSAGES AND LOGIN */
 
 #pageMessage {
   padding: 12px;
@@ -665,8 +436,6 @@ main {
   font-weight: bold;
   cursor: pointer;
 }
-
-/* SMALL SCREEN */
 
 @media(max-width:360px) {
   .balance {
@@ -723,17 +492,192 @@ main {
   }
 }
 </style>
+</head>
 
-<!-- EXISTING WLWDATA APP.JS -->
+<body>
+
+<div id="wlwdata-splash">
+  <div class="splash-logo">
+    <img src="/icons/icon-512.png" alt="WLWDATA">
+  </div>
+  <h1>WLWDATA</h1>
+  <p>Digital Services Platform</p>
+  <div class="splash-loader"></div>
+</div>
+
+<div id="lockMessage">
+  <div style="font-size:35px">🔐</div>
+  <p style="margin-top:10px">
+    Checking your WLWDATA login...
+  </p>
+  <p style="font-size:12px;font-weight:normal;margin-top:8px">
+    Please wait while your account loads.
+  </p>
+</div>
+
+<div id="dashboardContent">
+
+<header>
+  <div class="topbar">
+    <div class="brand">WLW<span>DATA</span></div>
+
+    <div class="top-actions">
+      <a class="notification-top"
+         href="notifications.html"
+         aria-label="Notifications">
+        🔔
+        <span class="badge-count"
+              id="topNotificationCount"
+              hidden>0</span>
+      </a>
+
+      <a class="settings-top"
+         href="settings.html"
+         aria-label="Settings">⚙️</a>
+
+      <button class="logout" id="logoutButton">
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <p>Welcome back,</p>
+    <h1 id="customerName">Loading account...</h1>
+  </div>
+</header>
+
+<main>
+
+  <section class="wallet">
+    <p class="wallet-label">Wallet Balance</p>
+
+    <div class="balance-row">
+      <h2 class="balance" id="walletBalance">Loading...</h2>
+
+      <a class="add-money" href="addmoney.html">
+        + Add Money
+      </a>
+    </div>
+  </section>
+
+  <div id="pageMessage" role="status"></div>
+
+  <h2 class="section-title">Our Services</h2>
+
+  <section class="services">
+    <a class="service" href="data.html">
+      <span class="icon">📶</span>
+      <span>Buy Data</span>
+    </a>
+
+    <a class="service" href="airtime.html">
+      <span class="icon">📱</span>
+      <span>Buy Airtime</span>
+    </a>
+
+    <a class="service" href="electricity.html">
+      <span class="icon">💡</span>
+      <span>Electricity</span>
+    </a>
+
+    <a class="service" href="cable.html">
+      <span class="icon">📺</span>
+      <span>Cable TV</span>
+    </a>
+
+    <a class="service" href="exam.html">
+      <span class="icon">🎓</span>
+      <span>Exam PIN</span>
+    </a>
+
+    <a class="service" href="transactions.html">
+      <span class="icon">🧾</span>
+      <span>Transactions</span>
+    </a>
+  </section>
+
+  <h2 class="section-title">Quick Actions</h2>
+
+  <section class="quick-links">
+    <a class="quick-link" href="addmoney.html">💳 Wallet & Funding</a>
+    <a class="quick-link" href="transfer.html">🔁 Transfer Money</a>
+    <a class="quick-link" href="profile.html">👤 My Profile</a>
+    <a class="quick-link" href="settings.html">⚙️ Account Settings</a>
+    <a class="quick-link" href="transactions.html">🧾 Transaction History</a>
+
+    <a class="quick-link" href="notifications.html">
+      🔔 Notifications
+      <span class="badge-count"
+            id="quickNotificationCount"
+            hidden>0</span>
+    </a>
+  </section>
+
+  <h2 class="section-title">More Services</h2>
+
+  <section class="more-services">
+
+    <a class="more-service" href="referral.html">
+      <span class="more-icon">👥</span>
+      <span class="more-info">
+        <strong>Refer & Earn</strong>
+        <small>Invite friends and earn rewards</small>
+      </span>
+    </a>
+
+    <a class="more-service" href="support.html">
+      <span class="more-icon">🎧</span>
+      <span class="more-info">
+        <strong>Help & Support</strong>
+        <small>Get assistance with your account</small>
+      </span>
+    </a>
+
+  </section>
+
+  <a class="download-app"
+     id="downloadAppButton"
+     href="https://drive.google.com/uc?export=download&amp;id=1ewlDXGfQtYSIinQXVexylQ8Hmnk5AUf3"
+     target="_blank"
+     rel="noopener noreferrer">
+    <span>📥</span>
+    <span>Download WLWDATA APK</span>
+  </a>
+
+  <a class="whatsapp-group"
+     href="https://chat.whatsapp.com/Jk9R4tgo0zVAmTZ1d9E2aW?s=cl&amp;p=a&amp;iam=2"
+     target="_blank"
+     rel="noopener noreferrer">
+    <span style="font-size:22px">💬</span>
+    <span>Join Our WhatsApp Group</span>
+  </a>
+
+  <p class="status">
+    WLWDATA — Digital Services Platform<br>
+    Your wallet balance is securely loaded from your account.
+  </p>
+
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span>🏠</span>Home</a>
+  <a href="data.html"><span>📶</span>Data</a>
+  <a href="addmoney.html"><span>💳</span>Wallet</a>
+  <a href="transactions.html"><span>🧾</span>History</a>
+  <a href="notifications.html"><span>🔔</span>Alerts</a>
+  <a href="settings.html"><span>⚙️</span>Settings</a>
+</nav>
+
+</div>
+
 <script type="module" src="./app.js"></script>
 
 <script>
 /* SPLASH SCREEN: 2 SECONDS */
 
 (function() {
-  const splash = document.getElementById(
-    "wlwdata-splash"
-  );
+  const splash = document.getElementById("wlwdata-splash");
 
   if (!splash) return;
 
@@ -776,37 +720,16 @@ const loadingTimeout = setTimeout(() => {
 window.setWLWDATANotificationCount = function(count) {
   const number = Math.max(0, Number(count) || 0);
 
-  const top = document.getElementById(
-    "topNotificationCount"
-  );
-
-  const quick = document.getElementById(
-    "quickNotificationCount"
-  );
+  const top = document.getElementById("topNotificationCount");
+  const quick = document.getElementById("quickNotificationCount");
 
   [top, quick].forEach(el => {
     if (!el) return;
 
-    el.textContent = number > 99
-      ? "99+"
-      : String(number);
-
+    el.textContent = number > 99 ? "99+" : String(number);
     el.hidden = number === 0;
   });
 };
-
-/* APK DOWNLOAD LINK */
-
-const WLWDATA_APK_URL = "";
-
-if (WLWDATA_APK_URL) {
-  const button = document.getElementById(
-    "downloadAppButton"
-  );
-
-  button.href = WLWDATA_APK_URL;
-  button.hidden = false;
-}
 
 /* SERVICE WORKER */
 
@@ -831,4 +754,3 @@ if ("serviceWorker" in navigator) {
 
 </body>
 </html>
-
