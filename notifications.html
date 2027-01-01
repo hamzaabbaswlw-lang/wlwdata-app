@@ -13,77 +13,130 @@ body{
   margin:0;
   font-family:Arial,sans-serif;
   background:#f5f3ff;
-  color:#211044
+  color:#211044;
 }
 header{
   background:#5b21b6;
   color:white;
   padding:22px 18px;
-  border-radius:0 0 22px 22px
+  border-radius:0 0 22px 22px;
 }
-header a{color:white;text-decoration:none;font-weight:bold}
+header a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
 header h2{margin:18px 0 5px}
 header p{margin:0;color:#ede9fe}
-.container{padding:20px;max-width:600px;margin:auto}
+.container{
+  padding:20px;
+  max-width:600px;
+  margin:auto;
+}
 .card{
   background:white;
   padding:18px;
   border-radius:16px;
   margin-bottom:14px;
-  box-shadow:0 4px 15px #24104a10
+  box-shadow:0 4px 15px #24104a10;
 }
 .notice{
-  padding:15px 12px;
+  padding:16px 12px;
   border-bottom:1px solid #eee;
-  border-radius:10px
+  border-radius:10px;
 }
-.notice:last-child{border-bottom:0}
 .notice.unread{background:#f5f0ff}
-.notice-title{font-weight:bold;margin-bottom:7px}
-.notice-body{line-height:1.5;color:#555}
-.notice-date{font-size:12px;color:#888;margin-top:8px}
+.notice-title{
+  font-weight:bold;
+  margin-bottom:7px;
+  color:#211044;
+}
+.notice-body{
+  line-height:1.5;
+  color:#555;
+  overflow-wrap:anywhere;
+}
+.notice-date{
+  font-size:12px;
+  color:#888;
+  margin-top:8px;
+}
 .notice button{
-  margin-top:10px;
+  margin-top:11px;
   border:0;
   background:#5b21b6;
   color:white;
-  padding:8px 12px;
-  border-radius:8px
+  padding:9px 13px;
+  border-radius:8px;
+  font-weight:bold;
 }
-.empty{text-align:center;color:#777;padding:25px 5px;line-height:1.5}
-#status{line-height:1.5;color:#92400e}
-.actions{display:flex;justify-content:flex-end;margin-bottom:12px}
+.notice button:disabled{opacity:.6}
+.empty{
+  text-align:center;
+  color:#777;
+  padding:25px 5px;
+  line-height:1.5;
+}
+#status{
+  line-height:1.5;
+  color:#92400e;
+  overflow-wrap:anywhere;
+}
+.actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-bottom:12px;
+}
 .actions button{
-  border:0;background:#ede9fe;color:#5b21b6;
-  padding:10px 13px;border-radius:9px;font-weight:bold
+  border:0;
+  background:#ede9fe;
+  color:#5b21b6;
+  padding:10px 13px;
+  border-radius:9px;
+  font-weight:bold;
 }
-footer{text-align:center;color:#777;padding:20px;font-size:12px}
+.actions button:disabled{opacity:.6}
+footer{
+  text-align:center;
+  color:#777;
+  padding:20px;
+  font-size:12px;
+}
 </style>
 </head>
 
 <body>
+
 <header>
-<a href="index.html">← Back to Dashboard</a>
-<h2>Notifications 🔔</h2>
-<p>Updates about your WLWDATA account</p>
+  <a href="index.html">← Back to Dashboard</a>
+  <h2>Notifications 🔔</h2>
+  <p>Updates about your WLWDATA account</p>
 </header>
 
 <div class="container">
-<div class="card">
-  <h3>Your Notifications</h3>
-  <div class="actions">
-    <button id="markAllBtn" hidden>Mark all as read</button>
+  <div class="card">
+    <h3>Your Notifications</h3>
+
+    <div class="actions">
+      <button id="markAllBtn" hidden>
+        Mark all as read
+      </button>
+    </div>
+
+    <div id="status">Checking account...</div>
+    <div id="list"></div>
   </div>
-  <div id="status">Loading notifications...</div>
-  <div id="list"></div>
-</div>
 </div>
 
 <footer>WLWDATA LIVE · Notifications</footer>
 
 <script type="module">
+
 import {
-  auth, db, authReady, onAuthStateChanged
+  auth,
+  db,
+  authReady,
+  onAuthStateChanged
 } from "./firebase.js";
 
 import {
@@ -101,6 +154,7 @@ const markAllBtn = document.getElementById("markAllBtn");
 
 let currentUser = null;
 let notifications = [];
+let loading = false;
 
 function showEmpty(message){
   const box = document.createElement("div");
@@ -111,12 +165,24 @@ function showEmpty(message){
 
 function formatDate(timestamp){
   try{
-    return timestamp?.toDate
-      ? timestamp.toDate().toLocaleString()
-      : "Date unavailable";
+    if(timestamp && typeof timestamp.toDate === "function"){
+      return timestamp.toDate().toLocaleString();
+    }
+    return "Date unavailable";
   }catch{
     return "Date unavailable";
   }
+}
+
+function notificationReference(id){
+  // Matches the backend collection name exactly.
+  return doc(
+    db,
+    "Users",
+    currentUser.uid,
+    "Notifications",
+    id
+  );
 }
 
 function renderNotifications(){
@@ -128,20 +194,26 @@ function renderNotifications(){
     return;
   }
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter(
+    item => item.read !== true
+  ).length;
+
   markAllBtn.hidden = unreadCount === 0;
 
   notifications.forEach(item => {
     const notice = document.createElement("div");
-    notice.className = "notice" + (item.read ? "" : " unread");
+    notice.className =
+      "notice" + (item.read === true ? "" : " unread");
 
     const title = document.createElement("div");
     title.className = "notice-title";
-    title.textContent = String(item.title || "WLWDATA Notification");
+    title.textContent =
+      String(item.title || "WLWDATA Notification");
 
     const message = document.createElement("div");
     message.className = "notice-body";
-    message.textContent = String(item.message || "");
+    message.textContent =
+      String(item.message || "You have a new notification.");
 
     const date = document.createElement("div");
     date.className = "notice-date";
@@ -149,8 +221,9 @@ function renderNotifications(){
 
     notice.append(title, message, date);
 
-    if(!item.read){
+    if(item.read !== true){
       const button = document.createElement("button");
+      button.type = "button";
       button.textContent = "Mark as read";
 
       button.addEventListener("click", async () => {
@@ -159,17 +232,20 @@ function renderNotifications(){
 
         try{
           await updateDoc(
-            doc(db, "users", currentUser.uid, "Notifications", item.id),
+            notificationReference(item.id),
             {read:true}
           );
 
           item.read = true;
           renderNotifications();
+
         }catch(error){
-          console.error(error);
+          console.error("Mark notification read error:", error);
           button.disabled = false;
           button.textContent = "Try again";
-          statusEl.textContent = "Unable to update notification.";
+          statusEl.textContent =
+            "Could not update notification: " +
+            (error.code || error.message);
         }
       });
 
@@ -181,22 +257,30 @@ function renderNotifications(){
 }
 
 async function loadNotifications(user){
+  if(loading) return;
+
+  loading = true;
   currentUser = user;
+
   statusEl.textContent = "Loading notifications...";
   listEl.replaceChildren();
+  markAllBtn.hidden = true;
 
   try{
     const notificationsRef = collection(
-      db, "users", user.uid, "Notifications"
+      db,
+      "Users",
+      user.uid,
+      "Notifications"
     );
 
     const result = await getDocs(
       query(notificationsRef, limit(50))
     );
 
-    notifications = result.docs.map(d => ({
-      id:d.id,
-      ...d.data()
+    notifications = result.docs.map(snapshot => ({
+      id:snapshot.id,
+      ...snapshot.data()
     }));
 
     notifications.sort((a,b) => {
@@ -209,34 +293,64 @@ async function loadNotifications(user){
     renderNotifications();
 
   }catch(error){
-    console.error("Notification loading error:", error);
-    statusEl.textContent =
-      "Unable to load notifications. Check Firestore security rules.";
+    console.error("WLWDATA notifications error:", error);
+
+    notifications = [];
+
+    if(error.code === "permission-denied"){
+      statusEl.textContent =
+        "Access denied by Firestore Security Rules. " +
+        "Your account cannot read its notifications yet.";
+    }else if(error.code === "unauthenticated"){
+      statusEl.textContent =
+        "Your login session has expired. Please log in again.";
+    }else{
+      statusEl.textContent =
+        "Unable to load notifications. Error: " +
+        (error.code || error.message || "Unknown error");
+    }
+
+  }finally{
+    loading = false;
   }
 }
 
 markAllBtn.addEventListener("click", async () => {
   if(!currentUser) return;
 
+  const unread = notifications.filter(
+    item => item.read !== true
+  );
+
+  if(!unread.length) return;
+
   markAllBtn.disabled = true;
   markAllBtn.textContent = "Updating...";
 
   try{
-    const unread = notifications.filter(n => !n.read);
-
-    await Promise.all(unread.map(item =>
-      updateDoc(
-        doc(db, "users", currentUser.uid, "Notifications", item.id),
-        {read:true}
+    await Promise.all(
+      unread.map(item =>
+        updateDoc(
+          notificationReference(item.id),
+          {read:true}
+        )
       )
-    ));
+    );
 
-    unread.forEach(item => item.read = true);
+    unread.forEach(item => {
+      item.read = true;
+    });
+
+    statusEl.textContent = "";
     renderNotifications();
 
   }catch(error){
-    console.error(error);
-    statusEl.textContent = "Unable to mark all notifications as read.";
+    console.error("Mark all read error:", error);
+
+    statusEl.textContent =
+      "Unable to update all notifications: " +
+      (error.code || error.message);
+
   }finally{
     markAllBtn.disabled = false;
     markAllBtn.textContent = "Mark all as read";
@@ -249,14 +363,19 @@ onAuthStateChanged(auth, user => {
   if(!user){
     currentUser = null;
     notifications = [];
+
     listEl.replaceChildren();
     markAllBtn.hidden = true;
-    statusEl.textContent = "Please log in to view notifications.";
+
+    statusEl.textContent =
+      "Please log in to view notifications.";
+
     return;
   }
 
   loadNotifications(user);
 });
+
 </script>
 </body>
 </html>
