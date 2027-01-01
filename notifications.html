@@ -1,125 +1,262 @@
-<!DOCTYPE html><html lang="en">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b21b6">
 <title>Notifications | WLWDATA</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f3ff;color:#211044}
-header{background:#5b21b6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f5f3ff;
+  color:#211044
+}
+header{
+  background:#5b21b6;
+  color:white;
+  padding:22px 18px;
+  border-radius:0 0 22px 22px
+}
 header a{color:white;text-decoration:none;font-weight:bold}
 header h2{margin:18px 0 5px}
 header p{margin:0;color:#ede9fe}
 .container{padding:20px;max-width:600px;margin:auto}
-.card{background:white;padding:18px;border-radius:16px;margin-bottom:14px;box-shadow:0 4px 15px #24104a10}
-.notice{padding:15px 0;border-bottom:1px solid #eee}
+.card{
+  background:white;
+  padding:18px;
+  border-radius:16px;
+  margin-bottom:14px;
+  box-shadow:0 4px 15px #24104a10
+}
+.notice{
+  padding:15px 12px;
+  border-bottom:1px solid #eee;
+  border-radius:10px
+}
 .notice:last-child{border-bottom:0}
+.notice.unread{background:#f5f0ff}
 .notice-title{font-weight:bold;margin-bottom:7px}
 .notice-body{line-height:1.5;color:#555}
 .notice-date{font-size:12px;color:#888;margin-top:8px}
+.notice button{
+  margin-top:10px;
+  border:0;
+  background:#5b21b6;
+  color:white;
+  padding:8px 12px;
+  border-radius:8px
+}
 .empty{text-align:center;color:#777;padding:25px 5px;line-height:1.5}
 #status{line-height:1.5;color:#92400e}
+.actions{display:flex;justify-content:flex-end;margin-bottom:12px}
+.actions button{
+  border:0;background:#ede9fe;color:#5b21b6;
+  padding:10px 13px;border-radius:9px;font-weight:bold
+}
 footer{text-align:center;color:#777;padding:20px;font-size:12px}
 </style>
 </head>
-<body><header>
+
+<body>
+<header>
 <a href="index.html">← Back to Dashboard</a>
 <h2>Notifications 🔔</h2>
 <p>Updates about your WLWDATA account</p>
-</header><div class="container">
+</header>
+
+<div class="container">
 <div class="card">
-<h3>Your Notifications</h3>
-<div id="status">Loading notifications...</div>
-<div id="list"></div>
+  <h3>Your Notifications</h3>
+  <div class="actions">
+    <button id="markAllBtn" hidden>Mark all as read</button>
+  </div>
+  <div id="status">Loading notifications...</div>
+  <div id="list"></div>
 </div>
-</div><footer>WLWDATA LIVE · Notifications</footer><script type="module">
-import {auth,db,onAuthStateChanged}
-from "./firebase.js";
+</div>
+
+<footer>WLWDATA LIVE · Notifications</footer>
+
+<script type="module">
+import {
+  auth, db, authReady, onAuthStateChanged
+} from "./firebase.js";
 
 import {
   collection,
   query,
-  where,
   limit,
-  getDocs
+  getDocs,
+  doc,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const statusEl=document.getElementById("status");
-const listEl=document.getElementById("list");
+const statusEl = document.getElementById("status");
+const listEl = document.getElementById("list");
+const markAllBtn = document.getElementById("markAllBtn");
+
+let currentUser = null;
+let notifications = [];
 
 function showEmpty(message){
-  const box=document.createElement("div");
-  box.className="empty";
-  box.textContent=message;
+  const box = document.createElement("div");
+  box.className = "empty";
+  box.textContent = message;
   listEl.replaceChildren(box);
 }
 
-onAuthStateChanged(auth,async user=>{
+function formatDate(timestamp){
+  try{
+    return timestamp?.toDate
+      ? timestamp.toDate().toLocaleString()
+      : "Date unavailable";
+  }catch{
+    return "Date unavailable";
+  }
+}
+
+function renderNotifications(){
   listEl.replaceChildren();
 
-  if(!user){
-    statusEl.textContent="Please log in to view notifications.";
+  if(!notifications.length){
+    showEmpty("You have no notifications yet.");
+    markAllBtn.hidden = true;
     return;
   }
 
-  statusEl.textContent="Loading notifications...";
+  const unreadCount = notifications.filter(n => !n.read).length;
+  markAllBtn.hidden = unreadCount === 0;
 
-  try{
-    const q=query(
-      collection(db,"Notifications"),
-      where("uid","==",user.uid),
-      limit(50)
-    );
+  notifications.forEach(item => {
+    const notice = document.createElement("div");
+    notice.className = "notice" + (item.read ? "" : " unread");
 
-    const result=await getDocs(q);
+    const title = document.createElement("div");
+    title.className = "notice-title";
+    title.textContent = String(item.title || "WLWDATA Notification");
 
-    statusEl.textContent="";
+    const message = document.createElement("div");
+    message.className = "notice-body";
+    message.textContent = String(item.message || "");
 
-    if(result.empty){
-      showEmpty("You have no notifications yet.");
-      return;
+    const date = document.createElement("div");
+    date.className = "notice-date";
+    date.textContent = formatDate(item.createdAt);
+
+    notice.append(title, message, date);
+
+    if(!item.read){
+      const button = document.createElement("button");
+      button.textContent = "Mark as read";
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try{
+          await updateDoc(
+            doc(db, "users", currentUser.uid, "Notifications", item.id),
+            {read:true}
+          );
+
+          item.read = true;
+          renderNotifications();
+        }catch(error){
+          console.error(error);
+          button.disabled = false;
+          button.textContent = "Try again";
+          statusEl.textContent = "Unable to update notification.";
+        }
+      });
+
+      notice.appendChild(button);
     }
 
-    const items=result.docs.map(d=>({
+    listEl.appendChild(notice);
+  });
+}
+
+async function loadNotifications(user){
+  currentUser = user;
+  statusEl.textContent = "Loading notifications...";
+  listEl.replaceChildren();
+
+  try{
+    const notificationsRef = collection(
+      db, "users", user.uid, "Notifications"
+    );
+
+    const result = await getDocs(
+      query(notificationsRef, limit(50))
+    );
+
+    notifications = result.docs.map(d => ({
       id:d.id,
       ...d.data()
     }));
 
-    items.sort((a,b)=>{
-      const dateA=a.createdAt?.toMillis?.()||0;
-      const dateB=b.createdAt?.toMillis?.()||0;
-      return dateB-dateA;
+    notifications.sort((a,b) => {
+      const dateA = a.createdAt?.toMillis?.() || 0;
+      const dateB = b.createdAt?.toMillis?.() || 0;
+      return dateB - dateA;
     });
 
-    items.forEach(item=>{
-      const notice=document.createElement("div");
-      notice.className="notice";
+    statusEl.textContent = "";
+    renderNotifications();
 
-      const title=document.createElement("div");
-      title.className="notice-title";
-      title.textContent=String(item.title||"WLWDATA Notification");
+  }catch(error){
+    console.error("Notification loading error:", error);
+    statusEl.textContent =
+      "Unable to load notifications. Check Firestore security rules.";
+  }
+}
 
-      const body=document.createElement("div");
-      body.className="notice-body";
-      body.textContent=String(item.message||"You have a new notification.");
+markAllBtn.addEventListener("click", async () => {
+  if(!currentUser) return;
 
-      const date=document.createElement("div");
-      date.className="notice-date";
+  markAllBtn.disabled = true;
+  markAllBtn.textContent = "Updating...";
 
-      const timestamp=item.createdAt?.toDate?.();
-      date.textContent=timestamp
-        ? timestamp.toLocaleString()
-        : "Date unavailable";
+  try{
+    const unread = notifications.filter(n => !n.read);
 
-      notice.append(title,body,date);
-      listEl.appendChild(notice);
-    });
+    await Promise.all(unread.map(item =>
+      updateDoc(
+        doc(db, "users", currentUser.uid, "Notifications", item.id),
+        {read:true}
+      )
+    ));
+
+    unread.forEach(item => item.read = true);
+    renderNotifications();
 
   }catch(error){
     console.error(error);
-    statusEl.textContent=
-      "Unable to load notifications. Check Firestore security rules.";
+    statusEl.textContent = "Unable to mark all notifications as read.";
+  }finally{
+    markAllBtn.disabled = false;
+    markAllBtn.textContent = "Mark all as read";
   }
 });
-</script></body>
+
+await authReady;
+
+onAuthStateChanged(auth, user => {
+  if(!user){
+    currentUser = null;
+    notifications = [];
+    listEl.replaceChildren();
+    markAllBtn.hidden = true;
+    statusEl.textContent = "Please log in to view notifications.";
+    return;
+  }
+
+  loadNotifications(user);
+});
+</script>
+</body>
 </html>
